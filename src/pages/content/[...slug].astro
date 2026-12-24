@@ -27,6 +27,10 @@ function formatDate(date: Date): string {
   const d = String(date.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
 }
+
+function categoryLabel(category: string): string {
+  return category === 'blog' ? 'writing' : category.replace('-', ' ');
+}
 ---
 
 <BaseLayout
@@ -52,10 +56,10 @@ function formatDate(date: Date): string {
               <span class="badge badge-gray-subtle">{post.data.type}</span>
             </>
           )}
-          {post.data.category && (
+          {post.data.category && categoryLabel(post.data.category) !== post.data.type && (
             <>
               <span class="meta-sep">|</span>
-              <span class="badge badge-teal-subtle">{post.data.category.replace('-', ' ')}</span>
+              <span class="badge badge-teal-subtle">{categoryLabel(post.data.category)}</span>
             </>
           )}
           {post.data.view_source && (
