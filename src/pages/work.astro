@@ -21,6 +21,10 @@ const allTags = [...new Set(allContent.flatMap(c => c.data.tags))].sort();
 function formatDate(date: Date): string {
   return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
 }
+
+function categoryLabel(category: string): string {
+  return category === 'blog' ? 'writing' : category.replace('-', ' ');
+}
 ---
 
 <BaseLayout
@@ -60,8 +64,8 @@ function formatDate(date: Date): string {
                 {item.data.type && (
                   <span class="badge badge-gray-subtle">{item.data.type}</span>
                 )}
-                {item.data.category && (
-                  <span class="badge badge-teal-subtle">{item.data.category.replace('-', ' ')}</span>
+                {item.data.category && categoryLabel(item.data.category) !== item.data.type && (
+                  <span class="badge badge-teal-subtle">{categoryLabel(item.data.category)}</span>
                 )}
               </div>
             </div>
