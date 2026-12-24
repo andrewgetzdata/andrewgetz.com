@@ -128,7 +128,7 @@ const currentPath = Astro.url.pathname;
       </div>
 
       <div class="nav-right">
-        <a href="/" class={`nav-link ${currentPath === '/' ? 'active' : ''}`}>about</a>
+        <a href="/about" class={`nav-link ${currentPath.startsWith('/about') ? 'active' : ''}`}>about</a>
         <a href="/work" class={`nav-link ${currentPath.startsWith('/work') || currentPath.startsWith('/content') ? 'active' : ''}`}>blog</a>
         <a href="/resume" class={`nav-link ${currentPath.startsWith('/resume') ? 'active' : ''}`}>resume</a>
         <ThemeToggle />

@@ -1,9 +1,14 @@
 ---
 // Interactive 2D ASCII data field for the homepage hero.
 // Decorative: pointer movement samples nearby marks; idle drift continues slowly.
+interface Props {
+  size?: "default" | "hero";
+}
+
+const { size = "default" } = Astro.props;
 ---
 
-<figure class="ascii-plot" data-ascii-plot>
+<figure class={`ascii-plot ${size === "hero" ? "ascii-plot-hero" : ""}`} data-ascii-plot>
   <canvas class="ascii-plot-canvas" aria-hidden="true"></canvas>
   <pre class="ascii-plot-fallback" aria-hidden="true">{`  .   :     +        *      :    .
     :    *     #   +     :      +
@@ -28,6 +33,14 @@
     height: 11.5rem;
     cursor: crosshair;
     touch-action: pan-y;
+  }
+
+  .ascii-plot-hero {
+    margin: 0;
+  }
+
+  .ascii-plot-hero .ascii-plot-canvas {
+    height: min(28rem, 62vh);
   }
 
   .ascii-plot.is-live .ascii-plot-canvas {
@@ -64,6 +77,10 @@
   @media (max-width: 768px) {
     .ascii-plot-canvas {
       height: 9rem;
+    }
+
+    .ascii-plot-hero .ascii-plot-canvas {
+      height: min(22rem, 56vh);
     }
   }
 </style>
