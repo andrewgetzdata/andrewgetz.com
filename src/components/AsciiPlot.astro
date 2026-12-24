@@ -1,6 +1,6 @@
 ---
-// Interactive polar ASCII plot for the homepage.
-// Idle: rings, spokes, and a morphing data polygon. Pointer or touch brightens a wake.
+// Original 3D ASCII torus for the homepage.
+// Idle rotation wanders. Pointer or touch pushes nearby characters away.
 interface Props {
   size?: "default" | "hero";
 }
@@ -10,17 +10,15 @@ const { size = "default" } = Astro.props;
 
 <figure class={`ascii-plot ${size === "hero" ? "ascii-plot-hero" : ""}`} data-ascii-plot>
   <canvas class="ascii-plot-canvas" aria-hidden="true"></canvas>
-  <pre class="ascii-plot-fallback" aria-hidden="true">{`        .  :  +  :  .
-     :    *     #     *    :
-   +   .    :  ***  :    .   +
-  :      *  #  *  #  *      :
- .    +    *  ###  *    +    .
-  :      *  #  *  #  *      :
-   +   .    :  ***  :    .   +
-     :    *     #     *    :
-        .  :  +  :  .`}</pre>
+  <pre class="ascii-plot-fallback" aria-hidden="true">{`      .::+*+::.
+    .:#@@@@@@@#:.
+   :@@:.     .:#@
+   #@:         :@#
+   :@#.       .#@:
+    .:#@@@@@@@#:.
+      .::+*+::.`}</pre>
   <figcaption class="ascii-plot-caption">
-    A polar plot of rings and a slowly shifting data shape. Touch or drag to light up nearby marks.
+    A rotating ASCII doughnut. Move the pointer to push nearby characters away, or drag to turn it.
   </figcaption>
 </figure>
 
@@ -37,8 +35,8 @@ const { size = "default" } = Astro.props;
     display: none;
     width: 100%;
     max-width: 100%;
-    height: 11.5rem;
-    cursor: crosshair;
+    height: 16rem;
+    cursor: grab;
     touch-action: none;
   }
 
@@ -47,7 +45,7 @@ const { size = "default" } = Astro.props;
   }
 
   .ascii-plot-hero .ascii-plot-canvas {
-    height: min(22rem, 46vh);
+    height: min(26rem, 52vh);
   }
 
   .ascii-plot.is-live .ascii-plot-canvas {
@@ -56,6 +54,10 @@ const { size = "default" } = Astro.props;
 
   .ascii-plot.is-live .ascii-plot-fallback {
     display: none;
+  }
+
+  .ascii-plot-canvas:active {
+    cursor: grabbing;
   }
 
   .ascii-plot-fallback {
@@ -84,38 +86,40 @@ const { size = "default" } = Astro.props;
 
   @media (max-width: 768px) {
     .ascii-plot-canvas {
-      height: 9rem;
+      height: 14rem;
     }
 
     .ascii-plot-hero .ascii-plot-canvas {
-      height: min(16.5rem, 36vh);
+      height: min(20rem, 46vh);
     }
   }
 </style>
 
 <script>
-  const RAMP = [" ", ".", ":", "+", "*", "#"];
-  type Pointer = { x: number; y: number; active: boolean; press: boolean };
-  type TrailPoint = { x: number; y: number; t: number };
+  const RAMP = " .,:;irsXA253hMHGS#9B&@";
+  const LIGHT = { x: 0.35, y: -0.55, z: -0.76 };
 
-  function hash(n: number): number {
-    const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
-    return x - Math.floor(x);
-  }
+  type Pointer = {
+    x: number;
+    y: number;
+    active: boolean;
+    dragging: boolean;
+    lastX: number;
+    lastY: number;
+  };
+
+  type Glyph = {
+    ch: string;
+    x: number;
+    y: number;
+    ox: number;
+    oy: number;
+    shade: number;
+  };
 
   function cssColor(name: string, fallback: string): string {
     const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
     return value || fallback;
-  }
-
-  function seriesRadius(ang: number, t: number): number {
-    const spin = t * 0.00022;
-    return (
-      0.52 +
-      0.2 * Math.sin(ang * 3 + spin) +
-      0.12 * Math.sin(ang * 5 - spin * 1.4 + 0.8) +
-      0.06 * Math.sin(ang * 7 + spin * 0.5)
-    );
   }
 
   function mount(root: HTMLElement) {
@@ -125,151 +129,194 @@ const { size = "default" } = Astro.props;
     if (!ctx) return;
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const pointer: Pointer = { x: 0, y: 0, active: false, press: false };
-    const trail: TrailPoint[] = [];
+    const pointer: Pointer = { x: 0, y: 0, active: false, dragging: false, lastX: 0, lastY: 0 };
     let cols = 0;
     let rows = 0;
     let cellW = 8;
     let cellH = 12;
-    let fontSize = 11;
+    let fontSize = 12;
     let raf = 0;
     let running = false;
-    let start = performance.now();
+    let angleA = 1.05;
+    let angleB = 0.55;
+    let spinA = 0.42;
+    let spinB = 0.27;
+    let targetSpinA = 0.55;
+    let targetSpinB = -0.31;
+    let nextSpinChange = 0;
+    let lastFrame = performance.now();
+    let glyphs: Glyph[] = [];
 
     function layout() {
       const width = Math.max(1, root.clientWidth);
       const mobile = width < 520;
-      fontSize = mobile ? 11 : 13;
-      cellW = mobile ? 7 : 8;
-      cellH = mobile ? 13 : 15;
-      const height = canvas.clientHeight || (mobile ? 144 : 184);
+      fontSize = mobile ? 10 : 13;
+      cellW = mobile ? 6 : 8;
+      cellH = mobile ? 10 : 14;
+      const height = canvas.clientHeight || (mobile ? 224 : 320);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.max(1, Math.floor(width * dpr));
       canvas.height = Math.max(1, Math.floor(height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      cols = Math.max(18, Math.floor(width / cellW));
-      rows = Math.max(8, Math.floor(height / cellH));
+      cols = Math.max(24, Math.floor(width / cellW));
+      rows = Math.max(12, Math.floor(height / cellH));
+      glyphs = [];
     }
 
-    function heatAt(px: number, py: number, now: number): number {
-      let heat = 0;
-      if (pointer.active) {
-        const dist = Math.hypot(px - pointer.x, py - pointer.y);
-        const radius = pointer.press ? 132 : 104;
-        let h = Math.max(0, 1 - dist / radius);
-        h = h * h * (3 - 2 * h);
-        heat = Math.max(heat, h * (pointer.press ? 1 : 0.88));
-      }
-      if (!reduceMotion.matches) {
-        for (const point of trail) {
-          const age = (now - point.t) / 780;
-          if (age >= 1) continue;
-          const dist = Math.hypot(px - point.x, py - point.y);
-          let h = Math.max(0, 1 - dist / 86);
-          h = h * h * (1 - age);
-          heat = Math.max(heat, h * 0.92);
-        }
-      }
-      return heat;
+    function rotate(x: number, y: number, z: number, a: number, b: number) {
+      const cosA = Math.cos(a);
+      const sinA = Math.sin(a);
+      const y1 = y * cosA - z * sinA;
+      const z1 = y * sinA + z * cosA;
+      const cosB = Math.cos(b);
+      const sinB = Math.sin(b);
+      const x2 = x * cosB + z1 * sinB;
+      const z2 = -x * sinB + z1 * cosB;
+      return { x: x2, y: y1, z: z2 };
     }
 
-    function sample(col: number, row: number, t: number, now: number): { ch: string; heat: number } {
-      const px = (col + 0.5) * cellW;
-      const py = (row + 0.5) * cellH;
-      const cx = (cols * cellW) / 2;
-      const cy = (rows * cellH) / 2;
-      const dx = px - cx;
-      const dy = py - cy;
-      const maxR = Math.max(24, Math.min(cx * 0.78, cy * 0.94));
-      const r = Math.hypot(dx, dy) / maxR;
-      const ang = Math.atan2(dy, dx);
+    function sampleTorus() {
+      const previous = new Map<string, Glyph>();
+      for (const glyph of glyphs) previous.set(`${glyph.x},${glyph.y}`, glyph);
 
-      let density = 0;
-      if (r < 1.05) {
-        for (const ring of [0.34, 0.62, 0.9]) {
-          density = Math.max(density, Math.exp(-Math.pow((r - ring) * 26, 2)) * (ring > 0.85 ? 0.48 : 0.28));
+      const depth = new Float32Array(cols * rows);
+      depth.fill(-Infinity);
+      const chars = new Array<string>(cols * rows).fill(" ");
+      const shades = new Float32Array(cols * rows);
+      const major = 1;
+      const minor = 0.46;
+      const width = cols * cellW;
+      const height = rows * cellH;
+      const aspect = cellH / cellW;
+      const fit = width < 520 ? 1.28 : 1.38;
+      const scale = Math.min(width / (aspect * fit), height / fit);
+      const cx = width / 2;
+      const cy = height / 2;
+
+      for (let theta = 0; theta < Math.PI * 2; theta += 0.045) {
+        const cosT = Math.cos(theta);
+        const sinT = Math.sin(theta);
+        for (let phi = 0; phi < Math.PI * 2; phi += 0.018) {
+          const cosP = Math.cos(phi);
+          const sinP = Math.sin(phi);
+          const ring = major + minor * cosT;
+          const point = rotate(ring * cosP, minor * sinT, ring * sinP, angleA, angleB);
+          const normal = rotate(cosT * cosP, sinT, cosT * sinP, angleA, angleB);
+          const depthZ = point.z + 3.1;
+          if (depthZ <= 0.2) continue;
+          const inv = 1 / depthZ;
+          const sx = cx + point.x * inv * scale * aspect;
+          const sy = cy + point.y * inv * scale;
+          const col = Math.floor(sx / cellW);
+          const row = Math.floor(sy / cellH);
+          if (col < 0 || row < 0 || col >= cols || row >= rows) continue;
+          const index = row * cols + col;
+          if (inv <= depth[index]) continue;
+          const lambert = Math.max(0, normal.x * LIGHT.x + normal.y * LIGHT.y + normal.z * LIGHT.z);
+          const shade = Math.min(1, Math.pow(lambert, 0.85) * 0.92 + 0.06);
+          depth[index] = inv;
+          shades[index] = shade;
+          chars[index] = RAMP[Math.min(RAMP.length - 1, Math.floor(shade * (RAMP.length - 1)))];
         }
-
-        const spokeStep = Math.PI / 4;
-        const spokeDist = Math.abs(((ang + Math.PI * 4) % spokeStep) - spokeStep / 2);
-        const spokeGap = Math.min(spokeDist, spokeStep - spokeDist);
-        if (r > 0.08 && r < 0.9) {
-          density = Math.max(density, Math.exp(-Math.pow(spokeGap * 14, 2)) * 0.38);
-        }
-
-        const target = seriesRadius(ang, t);
-        const onSeries = Math.exp(-Math.pow((r - target) * 20, 2));
-        density = Math.max(density, onSeries);
-
-        for (let i = 0; i < 8; i++) {
-          const va = -Math.PI + (i * Math.PI) / 4 + t * 0.00022;
-          const vr = seriesRadius(va, t);
-          const vx = Math.cos(va) * vr;
-          const vy = Math.sin(va) * vr;
-          const vd = Math.hypot(dx / maxR - vx, dy / maxR - vy);
-          density = Math.max(density, Math.exp(-Math.pow(vd * 18, 2)));
-        }
-
-        if (r < 0.06) density = Math.max(density, 0.9);
-        const noise = hash(col * 19.3 + row * 47.1);
-        if (r < 0.96 && noise > 0.975) density = Math.max(density, 0.18);
       }
 
-      const heat = heatAt(px, py, now);
-      if (heat > 0.12) {
-        density = Math.min(1, Math.max(density, 0.35) + heat * 1.05);
+      const next: Glyph[] = [];
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          const index = row * cols + col;
+          const ch = chars[index];
+          if (ch === " ") continue;
+          const prev = previous.get(`${col},${row}`);
+          next.push({
+            ch,
+            x: col,
+            y: row,
+            ox: prev ? prev.ox : 0,
+            oy: prev ? prev.oy : 0,
+            shade: shades[index],
+          });
+        }
       }
-
-      density = Math.min(1, density);
-      if (density < 0.1 && heat < 0.08) return { ch: " ", heat };
-      if (heat > 0.62) return { ch: "#", heat };
-      if (heat > 0.28) return { ch: "*", heat };
-      const idx = Math.min(
-        RAMP.length - 1,
-        Math.max(1, Math.floor(density * (RAMP.length - 0.01))),
-      );
-      return { ch: RAMP[idx], heat };
+      glyphs = next;
     }
 
-    function draw(now: number) {
+    function pushGlyphs() {
+      const radius = Math.max(96, cellW * 16);
+      for (const glyph of glyphs) {
+        const px = (glyph.x + 0.5) * cellW;
+        const py = (glyph.y + 0.5) * cellH;
+        let tx = 0;
+        let ty = 0;
+        if (pointer.active) {
+          const dx = px - pointer.x;
+          const dy = py - pointer.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < radius && dist > 0.001) {
+            const falloff = 1 - dist / radius;
+            const push = falloff * falloff * (pointer.dragging ? 42 : 34);
+            tx = (dx / dist) * push;
+            ty = (dy / dist) * push;
+          }
+        }
+        glyph.ox += (tx - glyph.ox) * 0.22;
+        glyph.oy += (ty - glyph.oy) * 0.22;
+      }
+    }
+
+    function draw() {
       const width = root.clientWidth;
       const height = canvas.clientHeight;
       ctx.clearRect(0, 0, width, height);
       ctx.font = `${fontSize}px "Geist Mono", ui-monospace, monospace`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-
       const dim = cssColor("--text-tertiary", "#737373");
       const mid = cssColor("--text-secondary", "#a1a1a1");
       const bright = cssColor("--text-primary", "#ffffff");
-      const t = reduceMotion.matches ? 0 : now - start;
 
-      while (trail.length && now - trail[0].t > 820) trail.shift();
+      sampleTorus();
+      pushGlyphs();
 
-      for (let row = 0; row < rows; row++) {
-        for (let col = 0; col < cols; col++) {
-          const { ch, heat } = sample(col, row, t, now);
-          if (ch === " ") continue;
-          ctx.fillStyle = heat > 0.22 ? bright : heat > 0.06 || ch === "#" || ch === "*" ? mid : dim;
-          ctx.fillText(ch, (col + 0.5) * cellW, (row + 0.5) * cellH);
-        }
+      for (const glyph of glyphs) {
+        const moved = Math.hypot(glyph.ox, glyph.oy);
+        ctx.fillStyle = moved > 6 || glyph.shade > 0.72 ? bright : glyph.shade > 0.38 ? mid : dim;
+        ctx.fillText(
+          glyph.ch,
+          (glyph.x + 0.5) * cellW + glyph.ox,
+          (glyph.y + 0.5) * cellH + glyph.oy,
+        );
       }
+    }
+
+    function wanderSpin(now: number, dt: number) {
+      if (now >= nextSpinChange) {
+        targetSpinA = (Math.random() * 0.7 + 0.18) * (Math.random() < 0.5 ? -1 : 1);
+        targetSpinB = (Math.random() * 0.55 + 0.12) * (Math.random() < 0.35 ? -1 : 1);
+        nextSpinChange = now + 1600 + Math.random() * 2400;
+      }
+      spinA += (targetSpinA - spinA) * Math.min(1, dt * 1.4);
+      spinB += (targetSpinB - spinB) * Math.min(1, dt * 1.1);
     }
 
     function frame(now: number) {
       if (!running) return;
-      draw(now);
-      if (!reduceMotion.matches) raf = requestAnimationFrame(frame);
+      const dt = Math.min(0.05, (now - lastFrame) / 1000);
+      lastFrame = now;
+      if (!pointer.dragging && !reduceMotion.matches) {
+        wanderSpin(now, dt);
+        angleA += spinA * dt;
+        angleB += spinB * dt;
+      }
+      draw();
+      const settling = glyphs.some((glyph) => Math.hypot(glyph.ox, glyph.oy) > 0.4);
+      if (!reduceMotion.matches || pointer.active || settling) raf = requestAnimationFrame(frame);
+      else running = false;
     }
 
     function play() {
       if (running) return;
       running = true;
-      if (reduceMotion.matches) {
-        draw(performance.now());
-        running = false;
-        return;
-      }
+      lastFrame = performance.now();
       raf = requestAnimationFrame(frame);
     }
 
@@ -280,47 +327,54 @@ const { size = "default" } = Astro.props;
 
     function pointerPos(event: PointerEvent) {
       const rect = canvas.getBoundingClientRect();
-      pointer.x = event.clientX - rect.left;
-      pointer.y = event.clientY - rect.top;
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      if (pointer.dragging) {
+        angleB += (x - pointer.lastX) * 0.012;
+        angleA += (y - pointer.lastY) * 0.012;
+      }
+      pointer.x = x;
+      pointer.y = y;
+      pointer.lastX = x;
+      pointer.lastY = y;
       pointer.active = true;
-      pointer.press = event.buttons > 0 || event.pointerType === "touch";
-      trail.push({ x: pointer.x, y: pointer.y, t: performance.now() });
-      if (trail.length > 24) trail.shift();
-      if (reduceMotion.matches) draw(performance.now());
+      if (!running) play();
     }
 
     function releasePointer() {
-      pointer.press = false;
+      pointer.dragging = false;
       pointer.active = false;
-      if (reduceMotion.matches) draw(performance.now());
+      if (!running) play();
     }
 
-    canvas.addEventListener("pointerenter", pointerPos);
+    canvas.addEventListener("pointerenter", (event) => {
+      if (event.pointerType === "mouse") pointerPos(event);
+    });
     canvas.addEventListener("pointermove", pointerPos);
     canvas.addEventListener("pointerdown", (event) => {
       canvas.setPointerCapture(event.pointerId);
+      pointer.dragging = true;
       pointerPos(event);
     });
     canvas.addEventListener("pointerup", releasePointer);
     canvas.addEventListener("pointercancel", releasePointer);
     canvas.addEventListener("pointerleave", () => {
-      if (!pointer.press) releasePointer();
+      if (!pointer.dragging) releasePointer();
     });
 
     const onResize = () => {
       layout();
-      draw(performance.now());
+      draw();
     };
     window.addEventListener("resize", onResize);
 
-    const themeObserver = new MutationObserver(() => draw(performance.now()));
+    const themeObserver = new MutationObserver(() => draw());
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
-    const onVisibility = () => {
+    document.addEventListener("visibilitychange", () => {
       if (document.hidden) pause();
       else play();
-    };
-    document.addEventListener("visibilitychange", onVisibility);
+    });
 
     reduceMotion.addEventListener("change", () => {
       pause();

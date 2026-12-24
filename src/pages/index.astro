@@ -1,27 +1,7 @@
 ---
-// Home - interactive ASCII plot and two favorited work posts
-import { getCollection } from "astro:content";
+// Home - rotating ASCII doughnut and a short temporary intro
 import BaseLayout from "../layouts/BaseLayout.astro";
 import AsciiPlot from "../components/AsciiPlot.astro";
-
-// The work listing shows every published post. `featured` is the favorite flag.
-// Three posts are featured; the home page shows the two most recent.
-const favorites = (await getCollection("posts"))
-    .filter((post) => !post.data.draft && post.data.featured)
-    .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
-    .slice(0, 2)
-    .map((post) => ({
-        ...post,
-        href: `/content/${post.slug}/`,
-        date: post.data.pubDate,
-    }));
-
-function formatDate(date: Date): string {
-    return date.toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "short",
-    });
-}
 ---
 
 <BaseLayout
@@ -31,43 +11,13 @@ function formatDate(date: Date): string {
     <div class="home">
         <h1 class="home-title">Andrew Getz</h1>
         <AsciiPlot size="hero" />
-
-        <section class="home-favorites" aria-labelledby="favorites-heading">
-            <h2 id="favorites-heading">favorites</h2>
-            <div class="items">
-                {
-                    favorites.map((item) => (
-                        <a href={item.href} class="item">
-                            <div class="item-top">
-                                <h3 class="item-title">{item.data.title}</h3>
-                                <div class="item-badges">
-                                    {item.data.type && (
-                                        <span class="badge badge-gray-subtle">
-                                            {item.data.type}
-                                        </span>
-                                    )}
-                                    {item.data.category && (
-                                        <span class="badge badge-teal-subtle">
-                                            {item.data.category.replace("-", " ")}
-                                        </span>
-                                    )}
-                                </div>
-                            </div>
-                            <p class="item-desc">{item.data.description}</p>
-                            <div class="item-bottom">
-                                <div class="item-tags">
-                                    {item.data.tags.slice(0, 3).map((tag: string) => (
-                                        <span class="badge badge-amber-subtle">{tag}</span>
-                                    ))}
-                                </div>
-                                <span class="item-date">
-                                    {formatDate(item.date)} &rarr;
-                                </span>
-                            </div>
-                        </a>
-                    ))
-                }
-            </div>
+        <section class="home-note" aria-label="About this site">
+            <p>
+                Hi, I'm Andrew. I'm a developer and data analyst based in
+                Columbus, Ohio. I work at the intersection of technology and
+                human experience -- building digital experiences and uncovering
+                insights from data that tell meaningful stories.
+            </p>
         </section>
     </div>
 </BaseLayout>
@@ -80,7 +30,7 @@ function formatDate(date: Date): string {
         padding: var(--space-2) var(--space-6) var(--space-10);
         display: flex;
         flex-direction: column;
-        gap: var(--space-8);
+        gap: var(--space-6);
         min-width: 0;
     }
 
@@ -96,107 +46,22 @@ function formatDate(date: Date): string {
         border: 0;
     }
 
-    .home-favorites h2 {
-        margin: 0 0 var(--space-4);
-        font-family: var(--font-pixel-square);
-        font-size: var(--text-lg);
-        font-weight: 500;
-        letter-spacing: 0.02em;
-        text-transform: lowercase;
-    }
-
-    .items {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-4);
-    }
-
-    .item {
-        display: block;
-        width: 100%;
-        max-width: 100%;
-        padding: var(--space-5);
-        border: 1px solid var(--border-primary);
-        border-radius: var(--radius);
-        background: var(--bg-secondary);
-        text-decoration: none;
-        transition: border-color var(--transition-fast);
-    }
-
-    .item:hover {
-        border-color: var(--border-hover);
-        text-decoration: none;
-    }
-
-    .item-top {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        gap: var(--space-4);
-        margin-bottom: var(--space-2);
-    }
-
-    .item-title {
+    .home-note p {
         margin: 0;
-        font-family: var(--font-pixel-square);
-        font-size: var(--text-base);
-        font-weight: 500;
-        color: var(--text-primary);
-        text-transform: lowercase;
-        letter-spacing: 0.02em;
-        line-height: var(--leading-tight);
-        overflow-wrap: anywhere;
-    }
-
-    .item-badges {
-        display: flex;
-        gap: var(--space-1);
-        flex-shrink: 0;
-        flex-wrap: wrap;
-    }
-
-    .item-desc {
+        max-width: 40rem;
         color: var(--text-secondary);
-        font-size: var(--text-sm);
-        line-height: var(--leading-normal);
-        margin: 0 0 var(--space-3);
-    }
-
-    .item-bottom {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: var(--space-4);
-        flex-wrap: wrap;
-    }
-
-    .item-tags {
-        display: flex;
-        flex-wrap: wrap;
-        gap: var(--space-1);
-    }
-
-    .item-date {
-        font-size: var(--text-xs);
-        color: var(--text-tertiary);
-        white-space: nowrap;
+        font-size: var(--text-base);
+        line-height: var(--leading-relaxed);
     }
 
     @media (max-width: 768px) {
         .home {
             padding: var(--space-2) var(--space-4) var(--space-8);
-            gap: var(--space-6);
+            gap: var(--space-5);
         }
 
-        .item {
-            padding: var(--space-4);
-        }
-
-        .item-top,
-        .item-bottom {
-            flex-direction: column;
-            align-items: flex-start;
-            gap: var(--space-2);
+        .home-note p {
+            font-size: var(--text-sm);
         }
     }
 </style>
