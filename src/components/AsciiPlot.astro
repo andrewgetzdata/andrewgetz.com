@@ -1,6 +1,6 @@
 ---
-// Interactive 2D ASCII data field for the homepage hero.
-// Decorative: pointer movement samples nearby marks; idle drift continues slowly.
+// Interactive polar ASCII plot for the homepage.
+// Idle: rings, spokes, and a morphing data polygon. Pointer or touch brightens a wake.
 interface Props {
   size?: "default" | "hero";
 }
@@ -10,29 +10,36 @@ const { size = "default" } = Astro.props;
 
 <figure class={`ascii-plot ${size === "hero" ? "ascii-plot-hero" : ""}`} data-ascii-plot>
   <canvas class="ascii-plot-canvas" aria-hidden="true"></canvas>
-  <pre class="ascii-plot-fallback" aria-hidden="true">{`  .   :     +        *      :    .
-    :    *     #   +     :      +
- .     +      :      *     #      :
-    *     :      +     .      *
-  :     .     *      :    +     .
- --------------------------------`}</pre>
+  <pre class="ascii-plot-fallback" aria-hidden="true">{`        .  :  +  :  .
+     :    *     #     *    :
+   +   .    :  ***  :    .   +
+  :      *  #  *  #  *      :
+ .    +    *  ###  *    +    .
+  :      *  #  *  #  *      :
+   +   .    :  ***  :    .   +
+     :    *     #     *    :
+        .  :  +  :  .`}</pre>
   <figcaption class="ascii-plot-caption">
-    A scatter of marks drifts across a plot. Move the pointer to sample nearby points.
+    A polar plot of rings and a slowly shifting data shape. Touch or drag to light up nearby marks.
   </figcaption>
 </figure>
 
 <style>
   .ascii-plot {
+    width: 100%;
+    max-width: 100%;
     margin: var(--space-6) 0 0;
     padding: 0;
+    overflow: hidden;
   }
 
   .ascii-plot-canvas {
     display: none;
     width: 100%;
+    max-width: 100%;
     height: 11.5rem;
     cursor: crosshair;
-    touch-action: pan-y;
+    touch-action: none;
   }
 
   .ascii-plot-hero {
@@ -40,7 +47,7 @@ const { size = "default" } = Astro.props;
   }
 
   .ascii-plot-hero .ascii-plot-canvas {
-    height: min(28rem, 62vh);
+    height: min(22rem, 46vh);
   }
 
   .ascii-plot.is-live .ascii-plot-canvas {
@@ -53,6 +60,7 @@ const { size = "default" } = Astro.props;
 
   .ascii-plot-fallback {
     margin: 0;
+    max-width: 100%;
     overflow: hidden;
     font-family: var(--font-geist-mono);
     font-size: var(--text-xs);
@@ -80,14 +88,15 @@ const { size = "default" } = Astro.props;
     }
 
     .ascii-plot-hero .ascii-plot-canvas {
-      height: min(22rem, 56vh);
+      height: min(16.5rem, 36vh);
     }
   }
 </style>
 
 <script>
   const RAMP = [" ", ".", ":", "+", "*", "#"];
-  type Pointer = { x: number; y: number; active: boolean };
+  type Pointer = { x: number; y: number; active: boolean; press: boolean };
+  type TrailPoint = { x: number; y: number; t: number };
 
   function hash(n: number): number {
     const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
@@ -99,6 +108,16 @@ const { size = "default" } = Astro.props;
     return value || fallback;
   }
 
+  function seriesRadius(ang: number, t: number): number {
+    const spin = t * 0.00022;
+    return (
+      0.52 +
+      0.2 * Math.sin(ang * 3 + spin) +
+      0.12 * Math.sin(ang * 5 - spin * 1.4 + 0.8) +
+      0.06 * Math.sin(ang * 7 + spin * 0.5)
+    );
+  }
+
   function mount(root: HTMLElement) {
     const canvas = root.querySelector("canvas");
     if (!(canvas instanceof HTMLCanvasElement)) return;
@@ -106,7 +125,8 @@ const { size = "default" } = Astro.props;
     if (!ctx) return;
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const pointer: Pointer = { x: 0, y: 0, active: false };
+    const pointer: Pointer = { x: 0, y: 0, active: false, press: false };
+    const trail: TrailPoint[] = [];
     let cols = 0;
     let rows = 0;
     let cellW = 8;
@@ -117,57 +137,98 @@ const { size = "default" } = Astro.props;
     let start = performance.now();
 
     function layout() {
-      const width = root.clientWidth;
+      const width = Math.max(1, root.clientWidth);
       const mobile = width < 520;
-      fontSize = mobile ? 10 : 12;
+      fontSize = mobile ? 11 : 13;
       cellW = mobile ? 7 : 8;
-      cellH = mobile ? 12 : 14;
+      cellH = mobile ? 13 : 15;
       const height = canvas.clientHeight || (mobile ? 144 : 184);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.max(1, Math.floor(width * dpr));
       canvas.height = Math.max(1, Math.floor(height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      cols = Math.max(24, Math.floor(width / cellW));
+      cols = Math.max(18, Math.floor(width / cellW));
       rows = Math.max(8, Math.floor(height / cellH));
     }
 
-    function sample(col: number, row: number, t: number): { ch: string; heat: number } {
-      const plotRows = rows - 1;
-      if (row === plotRows) {
-        if (col === 0 || col === cols - 1) return { ch: "+", heat: 0.22 };
-        if (col % 10 === 0) return { ch: "|", heat: 0.28 };
-        return { ch: "-", heat: 0.18 };
-      }
-
-      const nx = col / Math.max(1, cols - 1);
-      const ny = row / Math.max(1, plotRows - 1);
-      const drift = t * 0.00018;
-      const waveA = 0.5 + 0.5 * Math.sin((nx * 6.2 + drift * 2.4) * Math.PI * 2);
-      const waveB = 0.5 + 0.5 * Math.sin((nx * 3.1 - drift * 1.6 + 0.35) * Math.PI * 2);
-      const bandA = Math.exp(-Math.pow((ny - (0.30 + waveA * 0.16)) * 11.5, 2));
-      const bandB = Math.exp(-Math.pow((ny - (0.64 + waveB * 0.14)) * 11.0, 2));
-      const noise = hash(col * 19.3 + row * 47.1);
-      const sparkle = hash(col * 3.7 + row * 11.9 + Math.floor(t / 280));
-      let density = bandA * 0.62 + bandB * 0.52 + (noise > 0.9 ? 0.22 : 0) + (sparkle > 0.985 ? 0.16 : 0);
-
+    function heatAt(px: number, py: number, now: number): number {
       let heat = 0;
       if (pointer.active) {
-        const dx = (col + 0.5) * cellW - pointer.x;
-        const dy = (row + 0.5) * cellH - pointer.y;
-        const dist = Math.hypot(dx, dy);
-        const radius = Math.max(cellW * 11, 68);
-        heat = Math.max(0, 1 - dist / radius);
-        heat = heat * heat * (3 - 2 * heat);
-        density += heat * 0.95;
+        const dist = Math.hypot(px - pointer.x, py - pointer.y);
+        const radius = pointer.press ? 132 : 104;
+        let h = Math.max(0, 1 - dist / radius);
+        h = h * h * (3 - 2 * h);
+        heat = Math.max(heat, h * (pointer.press ? 1 : 0.88));
+      }
+      if (!reduceMotion.matches) {
+        for (const point of trail) {
+          const age = (now - point.t) / 780;
+          if (age >= 1) continue;
+          const dist = Math.hypot(px - point.x, py - point.y);
+          let h = Math.max(0, 1 - dist / 86);
+          h = h * h * (1 - age);
+          heat = Math.max(heat, h * 0.92);
+        }
+      }
+      return heat;
+    }
+
+    function sample(col: number, row: number, t: number, now: number): { ch: string; heat: number } {
+      const px = (col + 0.5) * cellW;
+      const py = (row + 0.5) * cellH;
+      const cx = (cols * cellW) / 2;
+      const cy = (rows * cellH) / 2;
+      const dx = px - cx;
+      const dy = py - cy;
+      const maxR = Math.max(24, Math.min(cx * 0.78, cy * 0.94));
+      const r = Math.hypot(dx, dy) / maxR;
+      const ang = Math.atan2(dy, dx);
+
+      let density = 0;
+      if (r < 1.05) {
+        for (const ring of [0.34, 0.62, 0.9]) {
+          density = Math.max(density, Math.exp(-Math.pow((r - ring) * 26, 2)) * (ring > 0.85 ? 0.48 : 0.28));
+        }
+
+        const spokeStep = Math.PI / 4;
+        const spokeDist = Math.abs(((ang + Math.PI * 4) % spokeStep) - spokeStep / 2);
+        const spokeGap = Math.min(spokeDist, spokeStep - spokeDist);
+        if (r > 0.08 && r < 0.9) {
+          density = Math.max(density, Math.exp(-Math.pow(spokeGap * 14, 2)) * 0.38);
+        }
+
+        const target = seriesRadius(ang, t);
+        const onSeries = Math.exp(-Math.pow((r - target) * 20, 2));
+        density = Math.max(density, onSeries);
+
+        for (let i = 0; i < 8; i++) {
+          const va = -Math.PI + (i * Math.PI) / 4 + t * 0.00022;
+          const vr = seriesRadius(va, t);
+          const vx = Math.cos(va) * vr;
+          const vy = Math.sin(va) * vr;
+          const vd = Math.hypot(dx / maxR - vx, dy / maxR - vy);
+          density = Math.max(density, Math.exp(-Math.pow(vd * 18, 2)));
+        }
+
+        if (r < 0.06) density = Math.max(density, 0.9);
+        const noise = hash(col * 19.3 + row * 47.1);
+        if (r < 0.96 && noise > 0.975) density = Math.max(density, 0.18);
+      }
+
+      const heat = heatAt(px, py, now);
+      if (heat > 0.12) {
+        density = Math.min(1, Math.max(density, 0.35) + heat * 1.05);
       }
 
       density = Math.min(1, density);
-      if (density < 0.12) return { ch: " ", heat };
+      if (density < 0.1 && heat < 0.08) return { ch: " ", heat };
+      if (heat > 0.62) return { ch: "#", heat };
+      if (heat > 0.28) return { ch: "*", heat };
       const idx = Math.min(
         RAMP.length - 1,
-        Math.max(1, Math.floor(density * (RAMP.length - 0.01))) + (heat > 0.32 ? 1 : 0),
+        Math.max(1, Math.floor(density * (RAMP.length - 0.01))),
       );
-      return { ch: RAMP[Math.min(RAMP.length - 1, idx)], heat };
+      return { ch: RAMP[idx], heat };
     }
 
     function draw(now: number) {
@@ -183,11 +244,13 @@ const { size = "default" } = Astro.props;
       const bright = cssColor("--text-primary", "#ffffff");
       const t = reduceMotion.matches ? 0 : now - start;
 
+      while (trail.length && now - trail[0].t > 820) trail.shift();
+
       for (let row = 0; row < rows; row++) {
         for (let col = 0; col < cols; col++) {
-          const { ch, heat } = sample(col, row, t);
+          const { ch, heat } = sample(col, row, t, now);
           if (ch === " ") continue;
-          ctx.fillStyle = heat > 0.35 ? bright : heat > 0.08 || ch === "#" || ch === "*" || ch === "+" ? mid : dim;
+          ctx.fillStyle = heat > 0.22 ? bright : heat > 0.06 || ch === "#" || ch === "*" ? mid : dim;
           ctx.fillText(ch, (col + 0.5) * cellW, (row + 0.5) * cellH);
         }
       }
@@ -220,16 +283,29 @@ const { size = "default" } = Astro.props;
       pointer.x = event.clientX - rect.left;
       pointer.y = event.clientY - rect.top;
       pointer.active = true;
+      pointer.press = event.buttons > 0 || event.pointerType === "touch";
+      trail.push({ x: pointer.x, y: pointer.y, t: performance.now() });
+      if (trail.length > 24) trail.shift();
+      if (reduceMotion.matches) draw(performance.now());
+    }
+
+    function releasePointer() {
+      pointer.press = false;
+      pointer.active = false;
       if (reduceMotion.matches) draw(performance.now());
     }
 
     canvas.addEventListener("pointerenter", pointerPos);
     canvas.addEventListener("pointermove", pointerPos);
-    canvas.addEventListener("pointerleave", () => {
-      pointer.active = false;
-      if (reduceMotion.matches) draw(performance.now());
+    canvas.addEventListener("pointerdown", (event) => {
+      canvas.setPointerCapture(event.pointerId);
+      pointerPos(event);
     });
-    canvas.addEventListener("pointerdown", pointerPos);
+    canvas.addEventListener("pointerup", releasePointer);
+    canvas.addEventListener("pointercancel", releasePointer);
+    canvas.addEventListener("pointerleave", () => {
+      if (!pointer.press) releasePointer();
+    });
 
     const onResize = () => {
       layout();
