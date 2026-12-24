@@ -199,13 +199,14 @@ const currentPath = Astro.url.pathname;
 
   .brand-link {
     font-family: var(--font-pixel-circle);
-    font-size: 3.5rem;
+    font-size: 3.1rem;
     font-weight: 500;
     color: var(--text-primary);
     text-decoration: none;
     text-transform: lowercase;
     letter-spacing: 0.02em;
     line-height: 1;
+    white-space: nowrap;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     transition: color var(--transition-fast);
@@ -296,6 +297,55 @@ const currentPath = Astro.url.pathname;
     .footer-text {
       padding: var(--space-6) 0;
       font-size: var(--text-xs);
+    }
+  }
+
+  /* Shrink the brand so the full labels stay on one line. */
+  @media (max-width: 631px) {
+    .site-header {
+      padding: 0 var(--space-2);
+    }
+
+    .nav {
+      column-gap: var(--space-2);
+    }
+
+    .nav-right {
+      gap: var(--space-1) 0.3rem;
+    }
+
+    .brand-link {
+      font-size: 1.15rem;
+    }
+
+    .nav-link {
+      font-size: var(--text-xs);
+      padding: var(--space-1) 0;
+    }
+
+    .nav-right :global(.switch-option) {
+      width: 22px;
+      height: 22px;
+    }
+  }
+
+  @media (max-width: 400px) {
+    .nav {
+      column-gap: 4px;
+    }
+
+    .brand-link {
+      font-size: 1.05rem;
+    }
+  }
+
+  @media (max-width: 375px) {
+    .site-header {
+      padding: 0 4px;
+    }
+
+    .brand-link {
+      font-size: 0.9rem;
     }
   }
 </style>
