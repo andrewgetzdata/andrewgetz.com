@@ -128,7 +128,7 @@ const currentPath = Astro.url.pathname;
       </div>
 
       <div class="nav-right">
-        <a href="/" class={`nav-link ${currentPath === '/' ? 'active' : ''}`}>who I am</a>
+        <a href="/about" class={`nav-link ${currentPath.startsWith('/about') ? 'active' : ''}`}>who I am</a>
         <a href="/work" class={`nav-link ${currentPath.startsWith('/work') || currentPath.startsWith('/content') ? 'active' : ''}`}>stuff I made</a>
         <a href="/resume" class={`nav-link ${currentPath.startsWith('/resume') ? 'active' : ''}`}>jobs I had</a>
         <ThemeToggle />
@@ -183,21 +183,29 @@ const currentPath = Astro.url.pathname;
 
   /* Header Styles - Flat nav, flows with content */
   .site-header {
+    width: 100%;
     max-width: 48rem;
     margin: 0 auto;
     padding: 0 var(--space-6);
+    min-width: 0;
   }
 
   .nav {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    flex-wrap: wrap;
-    gap: var(--space-3) var(--space-4);
+    gap: var(--space-4);
     padding: var(--space-6) 0;
+    min-width: 0;
+  }
+
+  .nav-brand {
+    min-width: 0;
   }
 
   .brand-link {
+    display: inline-block;
+    max-width: 100%;
     font-family: var(--font-pixel-circle);
     font-size: 3.1rem;
     font-weight: 500;
@@ -220,8 +228,8 @@ const currentPath = Astro.url.pathname;
   .nav-right {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: var(--space-4) var(--space-6);
+    gap: var(--space-6);
+    flex-shrink: 0;
   }
 
   .nav-link {
@@ -246,6 +254,7 @@ const currentPath = Astro.url.pathname;
   /* Main Content */
   .main-content {
     flex: 1;
+    min-width: 0;
     min-height: calc(100vh - 8rem);
   }
 
@@ -283,7 +292,7 @@ const currentPath = Astro.url.pathname;
     }
 
     .brand-link {
-      font-size: 2.5rem;
+      font-size: 2.25rem;
     }
 
     .nav-right {
