@@ -25,7 +25,7 @@ const {
 } = Astro.props;
 
 // Generate canonical URL
-const siteUrl = Astro.site || 'https://andrewgetz.dev';
+const siteUrl = Astro.site || 'https://andrewgetz.com';
 const canonicalURL = canonical || new URL(Astro.url.pathname, siteUrl);
 
 // Structured data for SEO
@@ -39,7 +39,7 @@ const structuredData = {
     "author": {
       "@type": "Person",
       "name": "Andrew Getz",
-      "url": "https://andrewgetz.dev",
+      "url": "https://andrewgetz.com",
       "jobTitle": "Builder",
       "knowsAbout": ["Web Development", "Data Analysis", "JavaScript", "Python", "Astro"],
       "sameAs": [
@@ -140,9 +140,9 @@ const currentPath = Astro.url.pathname;
       </div>
 
       <div class="nav-right">
-        <a href="/" class={`nav-link ${currentPath === '/' ? 'active' : ''}`}>about</a>
-        <a href="/work" class={`nav-link ${currentPath.startsWith('/work') || currentPath.startsWith('/content') ? 'active' : ''}`}>blog</a>
-        <a href="/resume" class={`nav-link ${currentPath.startsWith('/resume') ? 'active' : ''}`}>resume</a>
+        <a href="/about" class={`nav-link ${currentPath.startsWith('/about') ? 'active' : ''}`}>who I am</a>
+        <a href="/work" class={`nav-link ${currentPath.startsWith('/work') || currentPath.startsWith('/content') ? 'active' : ''}`}>stuff I made</a>
+        <a href="/resume" class={`nav-link ${currentPath.startsWith('/resume') ? 'active' : ''}`}>jobs I had</a>
         <ThemeToggle />
       </div>
     </nav>
@@ -186,27 +186,38 @@ const currentPath = Astro.url.pathname;
 
   /* Header Styles - Flat nav, flows with content */
   .site-header {
+    width: 100%;
     max-width: 48rem;
     margin: 0 auto;
     padding: 0 var(--space-6);
+    min-width: 0;
   }
 
   .nav {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: var(--space-4);
     padding: var(--space-6) 0;
+    min-width: 0;
+  }
+
+  .nav-brand {
+    min-width: 0;
   }
 
   .brand-link {
+    display: inline-block;
+    max-width: 100%;
     font-family: var(--font-pixel-circle);
-    font-size: 3.5rem;
+    font-size: 3.1rem;
     font-weight: 500;
     color: var(--text-primary);
     text-decoration: none;
     text-transform: lowercase;
     letter-spacing: 0.02em;
     line-height: 1;
+    white-space: nowrap;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     transition: color var(--transition-fast);
@@ -221,6 +232,7 @@ const currentPath = Astro.url.pathname;
     display: flex;
     align-items: center;
     gap: var(--space-6);
+    flex-shrink: 0;
   }
 
   .nav-link {
@@ -228,6 +240,7 @@ const currentPath = Astro.url.pathname;
     font-weight: 500;
     color: var(--text-secondary);
     text-decoration: none;
+    white-space: nowrap;
     transition: color var(--transition-fast);
     padding: var(--space-2) 0;
   }
@@ -244,6 +257,7 @@ const currentPath = Astro.url.pathname;
   /* Main Content */
   .main-content {
     flex: 1;
+    min-width: 0;
     min-height: calc(100vh - 8rem);
   }
 
@@ -281,11 +295,11 @@ const currentPath = Astro.url.pathname;
     }
 
     .brand-link {
-      font-size: 2.5rem;
+      font-size: 2.25rem;
     }
 
     .nav-right {
-      gap: var(--space-4);
+      gap: var(--space-3) var(--space-4);
     }
 
     .nav-link {
@@ -295,6 +309,55 @@ const currentPath = Astro.url.pathname;
     .footer-text {
       padding: var(--space-6) 0;
       font-size: var(--text-xs);
+    }
+  }
+
+  /* Shrink the brand so the full labels stay on one line. */
+  @media (max-width: 631px) {
+    .site-header {
+      padding: 0 var(--space-2);
+    }
+
+    .nav {
+      column-gap: var(--space-2);
+    }
+
+    .nav-right {
+      gap: var(--space-1) 0.3rem;
+    }
+
+    .brand-link {
+      font-size: 1.15rem;
+    }
+
+    .nav-link {
+      font-size: var(--text-xs);
+      padding: var(--space-1) 0;
+    }
+
+    .nav-right :global(.switch-option) {
+      width: 22px;
+      height: 22px;
+    }
+  }
+
+  @media (max-width: 400px) {
+    .nav {
+      column-gap: 4px;
+    }
+
+    .brand-link {
+      font-size: 1.05rem;
+    }
+  }
+
+  @media (max-width: 375px) {
+    .site-header {
+      padding: 0 4px;
+    }
+
+    .brand-link {
+      font-size: 0.9rem;
     }
   }
 </style>
