@@ -122,17 +122,28 @@ const currentPath = Astro.url.pathname;
 
   <!-- Header with Navigation and Theme Toggle -->
   <header class="site-header">
-    <nav class="nav">
+    <nav class="nav" aria-label="Primary">
       <div class="nav-brand">
         <a href="/" class="brand-link">Andrew Getz</a>
       </div>
 
-      <div class="nav-right">
+      <button
+        type="button"
+        class="nav-toggle"
+        aria-expanded="false"
+        aria-controls="site-nav"
+        aria-label="Open menu"
+      >
+        menu
+      </button>
+
+      <div class="nav-links" id="site-nav">
         <a href="/about" class={`nav-link ${currentPath.startsWith('/about') ? 'active' : ''}`}>who I am</a>
         <a href="/work" class={`nav-link ${currentPath.startsWith('/work') || currentPath.startsWith('/content') ? 'active' : ''}`}>stuff I made</a>
         <a href="/resume" class={`nav-link ${currentPath.startsWith('/resume') ? 'active' : ''}`}>jobs I had</a>
-        <ThemeToggle />
       </div>
+
+      <ThemeToggle />
     </nav>
   </header>
 
@@ -157,6 +168,63 @@ const currentPath = Astro.url.pathname;
       var systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
       var theme = stored || (systemDark ? 'dark' : 'light');
       document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+
+  <script is:inline>
+    (function() {
+      var toggle = document.querySelector('.nav-toggle');
+      var panel = document.getElementById('site-nav');
+      if (!toggle || !panel) return;
+
+      var mobileQuery = window.matchMedia('(max-width: 768px)');
+
+      function isOpen() {
+        return toggle.getAttribute('aria-expanded') === 'true';
+      }
+
+      function setOpen(open) {
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+        toggle.textContent = open ? 'close' : 'menu';
+        panel.classList.toggle('is-open', open);
+      }
+
+      function closeMenu() {
+        if (!isOpen()) return;
+        setOpen(false);
+      }
+
+      toggle.addEventListener('click', function() {
+        var nextOpen = !isOpen();
+        setOpen(nextOpen);
+        if (nextOpen) {
+          var firstLink = panel.querySelector('.nav-link');
+          if (firstLink) firstLink.focus();
+        }
+      });
+
+      document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape' && isOpen()) {
+          closeMenu();
+          toggle.focus();
+        }
+      });
+
+      document.addEventListener('click', function(event) {
+        if (!mobileQuery.matches || !isOpen()) return;
+        if (event.target.closest('.nav')) return;
+        closeMenu();
+      });
+
+      mobileQuery.addEventListener('change', function() {
+        closeMenu();
+        toggle.textContent = 'menu';
+        toggle.setAttribute('aria-label', 'Open menu');
+        toggle.setAttribute('aria-expanded', 'false');
+      });
+
+      closeMenu();
     })();
   </script>
 </body>
@@ -203,6 +271,46 @@ const currentPath = Astro.url.pathname;
     min-width: 0;
   }
 
+  .nav-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    margin-left: auto;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius);
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-size: var(--text-base);
+    font-weight: 500;
+    line-height: 1;
+    text-transform: lowercase;
+    cursor: pointer;
+  }
+
+  .nav-toggle:hover {
+    background: var(--bg-hover);
+    border-color: var(--border-hover);
+  }
+
+  .nav-toggle:focus-visible {
+    outline: 2px solid var(--accent-secondary);
+    outline-offset: 2px;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    margin-left: auto;
+  }
+
+  .nav :global(.theme-switch) {
+    flex-shrink: 0;
+  }
+
   .brand-link {
     display: inline-block;
     max-width: 100%;
@@ -223,13 +331,6 @@ const currentPath = Astro.url.pathname;
   .brand-link:hover {
     color: var(--accent-secondary);
     text-decoration: none;
-  }
-
-  .nav-right {
-    display: flex;
-    align-items: center;
-    gap: var(--space-6);
-    flex-shrink: 0;
   }
 
   .nav-link {
@@ -288,19 +389,58 @@ const currentPath = Astro.url.pathname;
     }
 
     .nav {
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-3);
       padding: var(--space-4) 0;
     }
 
-    .brand-link {
-      font-size: 2.25rem;
+    .nav-brand {
+      order: 0;
     }
 
-    .nav-right {
-      gap: var(--space-3) var(--space-4);
+    .brand-link {
+      font-size: 2rem;
+    }
+
+    .nav-toggle {
+      display: inline-flex;
+      order: 1;
+    }
+
+    .nav :global(.theme-switch) {
+      order: 2;
+    }
+
+    .nav-links {
+      display: none;
+      order: 3;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+      width: 100%;
+      margin: 0;
+      padding: var(--space-2) 0 0;
+      border-top: 1px solid var(--border-primary);
+    }
+
+    .nav-links.is-open {
+      display: flex;
     }
 
     .nav-link {
-      font-size: var(--text-sm);
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      padding: var(--space-3) 0;
+      font-size: var(--text-lg);
+      color: var(--text-primary);
+    }
+
+    .nav-link.active {
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
     }
 
     .footer-text {
@@ -309,52 +449,34 @@ const currentPath = Astro.url.pathname;
     }
   }
 
-  /* Shrink the brand so the full labels stay on one line. */
-  @media (max-width: 631px) {
+  /* Keep brand readable on the narrowest phones next to the menu and theme toggle. */
+  @media (max-width: 400px) {
+    .site-header {
+      padding: 0 var(--space-3);
+    }
+
+    .nav {
+      gap: var(--space-2);
+    }
+
+    .brand-link {
+      font-size: 1.75rem;
+    }
+  }
+
+  @media (max-width: 360px) {
     .site-header {
       padding: 0 var(--space-2);
     }
-
-    .nav {
-      column-gap: var(--space-2);
-    }
-
-    .nav-right {
-      gap: var(--space-1) 0.3rem;
-    }
-
-    .brand-link {
-      font-size: 1.15rem;
-    }
-
-    .nav-link {
-      font-size: var(--text-xs);
-      padding: var(--space-1) 0;
-    }
-
-    .nav-right :global(.switch-option) {
-      width: 22px;
-      height: 22px;
-    }
   }
 
-  @media (max-width: 400px) {
+  @media (max-width: 340px) {
     .nav {
-      column-gap: 4px;
+      gap: 4px;
     }
 
     .brand-link {
-      font-size: 1.05rem;
-    }
-  }
-
-  @media (max-width: 375px) {
-    .site-header {
-      padding: 0 4px;
-    }
-
-    .brand-link {
-      font-size: 0.9rem;
+      font-size: 1.4rem;
     }
   }
 </style>
