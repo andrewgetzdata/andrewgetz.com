@@ -128,7 +128,7 @@ const currentPath = Astro.url.pathname;
       </div>
 
       <div class="nav-right">
-        <a href="/" class={`nav-link ${currentPath === '/' ? 'active' : ''}`}>about</a>
+        <a href="/about" class={`nav-link ${currentPath.startsWith('/about') ? 'active' : ''}`}>about</a>
         <a href="/work" class={`nav-link ${currentPath.startsWith('/work') || currentPath.startsWith('/content') ? 'active' : ''}`}>blog</a>
         <a href="/resume" class={`nav-link ${currentPath.startsWith('/resume') ? 'active' : ''}`}>resume</a>
         <ThemeToggle />
@@ -183,19 +183,29 @@ const currentPath = Astro.url.pathname;
 
   /* Header Styles - Flat nav, flows with content */
   .site-header {
+    width: 100%;
     max-width: 48rem;
     margin: 0 auto;
     padding: 0 var(--space-6);
+    min-width: 0;
   }
 
   .nav {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: var(--space-4);
     padding: var(--space-6) 0;
+    min-width: 0;
+  }
+
+  .nav-brand {
+    min-width: 0;
   }
 
   .brand-link {
+    display: inline-block;
+    max-width: 100%;
     font-family: var(--font-pixel-circle);
     font-size: 3.5rem;
     font-weight: 500;
@@ -218,6 +228,7 @@ const currentPath = Astro.url.pathname;
     display: flex;
     align-items: center;
     gap: var(--space-6);
+    flex-shrink: 0;
   }
 
   .nav-link {
@@ -241,6 +252,7 @@ const currentPath = Astro.url.pathname;
   /* Main Content */
   .main-content {
     flex: 1;
+    min-width: 0;
     min-height: calc(100vh - 8rem);
   }
 
@@ -274,15 +286,26 @@ const currentPath = Astro.url.pathname;
     }
 
     .nav {
+      flex-wrap: wrap;
+      align-items: flex-start;
+      row-gap: var(--space-3);
       padding: var(--space-4) 0;
     }
 
+    .nav-brand {
+      flex: 1 1 100%;
+    }
+
     .brand-link {
-      font-size: 2.5rem;
+      font-size: 2.25rem;
     }
 
     .nav-right {
-      gap: var(--space-4);
+      width: 100%;
+      justify-content: space-between;
+      gap: var(--space-3);
+      flex-shrink: 1;
+      min-width: 0;
     }
 
     .nav-link {
