@@ -33,7 +33,7 @@ draft: true
    - `description` (string, required)
    - `pubDate` (Date, required) — publication / ship date for the writeup
    - `tags` (string[], default `[]`) — reuse from existing posts where possible
-   - `featured` (boolean, default `false`) — homepage featured strip; keep selective
+   - `featured` (boolean, default `false`) — featured strip on `/about`; keep selective
    - `type` (string) — `"code"` for build/case-study writeups; `"work"` is also fine when that fits better
    - `category` (string) — e.g. `"web development"`
    - `view_source` (string) — GitHub / source URL if relevant; else `""`
@@ -51,9 +51,10 @@ draft: true
 5. **Check tag consistency** — read existing posts in `src/content/posts/` (especially `type: "code"`) and reuse tags.
 
 6. **Places that may need updating**:
-   - If `featured: true`, verify it shows on the homepage (`src/pages/index.astro`)
-   - Listing/filters on `src/pages/work.astro` auto-discover `type` and `tags`
+   - If `featured: true`, verify it shows on `/about` (`src/pages/about.astro`)
+   - Listing/filters on `src/pages/work.astro` (`/work`, nav label `stuff I made`) auto-discover `type` and `tags`
    - Detail pages are at `/content/<slug>/` via `src/pages/content/[...slug].astro`
+   - Home `/` is the doughnut intro; about content lives at `/about`
    - Live URL: `https://andrewgetz.com/content/<slug>/`
 
 7. **Validate** with `npm run build`. Set `draft: false` when ready to ship, then commit and push to `main`.

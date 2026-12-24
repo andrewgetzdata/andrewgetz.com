@@ -32,6 +32,11 @@ src/
 │   └── config.ts    # Content collection schema
 ├── layouts/         # Page layout templates
 └── pages/           # File-based routing
+    ├── index.astro  # Doughnut home at /
+    ├── about.astro  # About content and featured strip at /about
+    ├── work.astro   # Listing at /work
+    ├── resume.astro # Resume at /resume
+    └── content/     # Detail pages at /content/<slug>/
 
 public/
 ├── CNAME              # Custom domain (andrewgetz.com)
@@ -39,6 +44,8 @@ public/
 ├── fonts.css          # Typography definitions
 └── robots.txt         # SEO configuration
 ```
+
+Nav: the brand links to `/`. Labels are `who I am` (`/about`), `stuff I made` (`/work`), and `jobs I had` (`/resume`).
 
 ## Quick Start
 
@@ -79,12 +86,12 @@ Your content here...
 | Field | Notes |
 |-------|--------|
 | `type` | `"writing"` for articles; `"code"` / `"work"` for project writeups |
-| `category` | e.g. `"blog"`, `"web development"` |
+| `category` | e.g. `"blog"` (shown as writing), `"web development"` |
 | `view_source` | GitHub URL if relevant; else `""` |
-| `featured` | `true` shows on the homepage featured strip |
+| `featured` | `true` shows on the featured strip at `/about` |
 | `draft` | `true` hides from listing pages while drafting |
 
-Live URLs: `https://andrewgetz.com/content/<slug>/`. Listing page: `/work`.
+Live URLs: `https://andrewgetz.com/content/<slug>/`. Listing page: `/work` (`stuff I made`). About content lives at `/about`.
 
 AI helpers: `.claude/skills/new-blog-post` and `.claude/skills/new-project` (both write to `posts/`).
 
