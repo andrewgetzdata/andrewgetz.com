@@ -33,17 +33,19 @@ src/
 ├── components/          # Reusable UI components
 │   ├── ThemeToggle.astro    # Dark/light mode toggle
 │   ├── SocialLinks.astro    # Social media links
-│   └── Analytics.astro      # Privacy-focused analytics
+│   ├── Analytics.astro      # Privacy-focused analytics
+│   └── AsciiPlot.astro      # Rotating ASCII doughnut on the home page
 ├── content/            # Markdown content (managed by Astro collections)
 │   ├── posts/              # All content (.md files) — writing and work
 │   └── config.ts           # Content collection schema
 ├── layouts/            # Page layout templates
 │   └── BaseLayout.astro     # Main layout with navigation, footer, SEO
 ├── pages/              # File-based routing
-│   ├── index.astro              # Homepage
-│   ├── resume.astro             # Resume page (print-friendly)
-│   ├── work.astro               # Content listing page with filters
-│   ├── content/[...slug].astro  # Dynamic content detail pages
+│   ├── index.astro              # Doughnut home at /
+│   ├── about.astro              # About content and featured strip at /about
+│   ├── resume.astro             # Resume page at /resume (print-friendly)
+│   ├── work.astro               # Content listing page with filters at /work
+│   ├── content/[...slug].astro  # Dynamic content detail pages at /content/<slug>/
 │   └── sitemap.xml.ts           # SEO sitemap generation
 
 public/
@@ -64,9 +66,9 @@ All content lives in `src/content/posts/` with a unified schema:
   description: string     # Meta description
   pubDate: Date          # Publication date
   tags: string[]         # Topic tags (used for filtering)
-  featured: boolean      # Show in featured section on homepage
+  featured: boolean      # Show in featured section on /about
   type: string           # Content type (e.g. "writing", "work")
-  category: string       # Category (e.g. "web-development", "blog")
+  category: string       # Category (e.g. "web development", "blog"; "blog" displays as writing)
   view_source: string    # Link to source code (optional, blank if none)
   draft: boolean         # Hide if true
 }
@@ -125,6 +127,8 @@ All frontmatter properties should be present in every post in the same order. If
 
 ### Updating Navigation
 - Edit `src/layouts/BaseLayout.astro`
+- Brand links to `/`
+- Current labels: `who I am` (`/about`), `stuff I made` (`/work`), `jobs I had` (`/resume`)
 - Ensure accessibility attributes are maintained
 
 ### Modifying Design System
