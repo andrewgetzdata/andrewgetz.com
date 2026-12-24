@@ -1,6 +1,7 @@
 ---
 // Original 3D ASCII torus for the homepage.
-// Idle rotation wanders. Pointer or touch pushes nearby characters away.
+// Idle rotation turns steadily, with a slow predictable change in speed.
+// Pointer or touch pushes nearby characters away.
 interface Props {
   size?: "default" | "hero";
 }
@@ -139,11 +140,7 @@ const { size = "default" } = Astro.props;
     let running = false;
     let angleA = 1.05;
     let angleB = 0.55;
-    let spinA = 0.42;
-    let spinB = 0.27;
-    let targetSpinA = 0.55;
-    let targetSpinB = -0.31;
-    let nextSpinChange = 0;
+    let spinTime = 0;
     let lastFrame = performance.now();
     let glyphs: Glyph[] = [];
 
@@ -288,14 +285,13 @@ const { size = "default" } = Astro.props;
       }
     }
 
-    function wanderSpin(now: number, dt: number) {
-      if (now >= nextSpinChange) {
-        targetSpinA = (Math.random() * 0.7 + 0.18) * (Math.random() < 0.5 ? -1 : 1);
-        targetSpinB = (Math.random() * 0.55 + 0.12) * (Math.random() < 0.35 ? -1 : 1);
-        nextSpinChange = now + 1600 + Math.random() * 2400;
-      }
-      spinA += (targetSpinA - spinA) * Math.min(1, dt * 1.4);
-      spinB += (targetSpinB - spinB) * Math.min(1, dt * 1.1);
+    function steadySpin(dt: number) {
+      spinTime += dt;
+      // Same direction the whole time. Speed eases on fixed periods, with no jumps.
+      const spinA = 0.34 + 0.08 * Math.sin(spinTime * 0.22);
+      const spinB = 0.21 + 0.05 * Math.sin(spinTime * 0.14 + 0.9);
+      angleA += spinA * dt;
+      angleB += spinB * dt;
     }
 
     function frame(now: number) {
@@ -303,9 +299,7 @@ const { size = "default" } = Astro.props;
       const dt = Math.min(0.05, (now - lastFrame) / 1000);
       lastFrame = now;
       if (!pointer.dragging && !reduceMotion.matches) {
-        wanderSpin(now, dt);
-        angleA += spinA * dt;
-        angleB += spinB * dt;
+        steadySpin(dt);
       }
       draw();
       const settling = glyphs.some((glyph) => Math.hypot(glyph.ox, glyph.oy) > 0.4);

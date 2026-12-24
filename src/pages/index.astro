@@ -11,12 +11,12 @@ import AsciiPlot from "../components/AsciiPlot.astro";
     <div class="home">
         <h1 class="home-title">Andrew Getz</h1>
         <AsciiPlot size="hero" />
-        <section class="home-note" aria-label="About this site">
+        <section class="home-note" aria-labelledby="home-note-heading">
+            <h2 id="home-note-heading">what I'm up to</h2>
             <p>
-                Hi, I'm Andrew. I'm a developer and data analyst based in
-                Columbus, Ohio. I work at the intersection of technology and
-                human experience -- building digital experiences and uncovering
-                insights from data that tell meaningful stories.
+                I am Andrew. I build software and work with data from Columbus,
+                Ohio. This site is a short introduction to that work, with
+                projects and notes on what I am doing now.
             </p>
         </section>
     </div>
@@ -46,9 +46,23 @@ import AsciiPlot from "../components/AsciiPlot.astro";
         border: 0;
     }
 
+    .home-note {
+        max-width: 36rem;
+        margin: 0 auto;
+        text-align: center;
+    }
+
+    .home-note h2 {
+        margin: 0 0 var(--space-3);
+        color: var(--text-primary);
+        font-family: var(--font-geist-mono);
+        font-size: var(--text-sm);
+        font-weight: 500;
+        letter-spacing: 0.04em;
+    }
+
     .home-note p {
         margin: 0;
-        max-width: 40rem;
         color: var(--text-secondary);
         font-size: var(--text-base);
         line-height: var(--leading-relaxed);
@@ -60,6 +74,7 @@ import AsciiPlot from "../components/AsciiPlot.astro";
             gap: var(--space-5);
         }
 
+        .home-note h2,
         .home-note p {
             font-size: var(--text-sm);
         }
