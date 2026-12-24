@@ -1,0 +1,251 @@
+---
+// Interactive 2D ASCII data field for the homepage hero.
+// Decorative: pointer movement samples nearby marks; idle drift continues slowly.
+---
+
+<figure class="ascii-plot" data-ascii-plot>
+  <canvas class="ascii-plot-canvas" aria-hidden="true"></canvas>
+  <pre class="ascii-plot-fallback" aria-hidden="true">{`  .   :     +        *      :    .
+    :    *     #   +     :      +
+ .     +      :      *     #      :
+    *     :      +     .      *
+  :     .     *      :    +     .
+ --------------------------------`}</pre>
+  <figcaption class="ascii-plot-caption">
+    A scatter of marks drifts across a plot. Move the pointer to sample nearby points.
+  </figcaption>
+</figure>
+
+<style>
+  .ascii-plot {
+    margin: var(--space-6) 0 0;
+    padding: 0;
+  }
+
+  .ascii-plot-canvas {
+    display: none;
+    width: 100%;
+    height: 11.5rem;
+    cursor: crosshair;
+    touch-action: pan-y;
+  }
+
+  .ascii-plot.is-live .ascii-plot-canvas {
+    display: block;
+  }
+
+  .ascii-plot.is-live .ascii-plot-fallback {
+    display: none;
+  }
+
+  .ascii-plot-fallback {
+    margin: 0;
+    overflow: hidden;
+    font-family: var(--font-geist-mono);
+    font-size: var(--text-xs);
+    line-height: 1.15;
+    color: var(--text-tertiary);
+    white-space: pre;
+    user-select: none;
+  }
+
+  .ascii-plot-caption {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (max-width: 768px) {
+    .ascii-plot-canvas {
+      height: 9rem;
+    }
+  }
+</style>
+
+<script>
+  const RAMP = [" ", ".", ":", "+", "*", "#"];
+  type Pointer = { x: number; y: number; active: boolean };
+
+  function hash(n: number): number {
+    const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+    return x - Math.floor(x);
+  }
+
+  function cssColor(name: string, fallback: string): string {
+    const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return value || fallback;
+  }
+
+  function mount(root: HTMLElement) {
+    const canvas = root.querySelector("canvas");
+    if (!(canvas instanceof HTMLCanvasElement)) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const pointer: Pointer = { x: 0, y: 0, active: false };
+    let cols = 0;
+    let rows = 0;
+    let cellW = 8;
+    let cellH = 12;
+    let fontSize = 11;
+    let raf = 0;
+    let running = false;
+    let start = performance.now();
+
+    function layout() {
+      const width = root.clientWidth;
+      const mobile = width < 520;
+      fontSize = mobile ? 10 : 12;
+      cellW = mobile ? 7 : 8;
+      cellH = mobile ? 12 : 14;
+      const height = canvas.clientHeight || (mobile ? 144 : 184);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(width * dpr));
+      canvas.height = Math.max(1, Math.floor(height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cols = Math.max(24, Math.floor(width / cellW));
+      rows = Math.max(8, Math.floor(height / cellH));
+    }
+
+    function sample(col: number, row: number, t: number): { ch: string; heat: number } {
+      const plotRows = rows - 1;
+      if (row === plotRows) {
+        if (col === 0 || col === cols - 1) return { ch: "+", heat: 0.22 };
+        if (col % 10 === 0) return { ch: "|", heat: 0.28 };
+        return { ch: "-", heat: 0.18 };
+      }
+
+      const nx = col / Math.max(1, cols - 1);
+      const ny = row / Math.max(1, plotRows - 1);
+      const drift = t * 0.00018;
+      const waveA = 0.5 + 0.5 * Math.sin((nx * 6.2 + drift * 2.4) * Math.PI * 2);
+      const waveB = 0.5 + 0.5 * Math.sin((nx * 3.1 - drift * 1.6 + 0.35) * Math.PI * 2);
+      const bandA = Math.exp(-Math.pow((ny - (0.30 + waveA * 0.16)) * 11.5, 2));
+      const bandB = Math.exp(-Math.pow((ny - (0.64 + waveB * 0.14)) * 11.0, 2));
+      const noise = hash(col * 19.3 + row * 47.1);
+      const sparkle = hash(col * 3.7 + row * 11.9 + Math.floor(t / 280));
+      let density = bandA * 0.62 + bandB * 0.52 + (noise > 0.9 ? 0.22 : 0) + (sparkle > 0.985 ? 0.16 : 0);
+
+      let heat = 0;
+      if (pointer.active) {
+        const dx = (col + 0.5) * cellW - pointer.x;
+        const dy = (row + 0.5) * cellH - pointer.y;
+        const dist = Math.hypot(dx, dy);
+        const radius = Math.max(cellW * 11, 68);
+        heat = Math.max(0, 1 - dist / radius);
+        heat = heat * heat * (3 - 2 * heat);
+        density += heat * 0.95;
+      }
+
+      density = Math.min(1, density);
+      if (density < 0.12) return { ch: " ", heat };
+      const idx = Math.min(
+        RAMP.length - 1,
+        Math.max(1, Math.floor(density * (RAMP.length - 0.01))) + (heat > 0.32 ? 1 : 0),
+      );
+      return { ch: RAMP[Math.min(RAMP.length - 1, idx)], heat };
+    }
+
+    function draw(now: number) {
+      const width = root.clientWidth;
+      const height = canvas.clientHeight;
+      ctx.clearRect(0, 0, width, height);
+      ctx.font = `${fontSize}px "Geist Mono", ui-monospace, monospace`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      const dim = cssColor("--text-tertiary", "#737373");
+      const mid = cssColor("--text-secondary", "#a1a1a1");
+      const bright = cssColor("--text-primary", "#ffffff");
+      const t = reduceMotion.matches ? 0 : now - start;
+
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          const { ch, heat } = sample(col, row, t);
+          if (ch === " ") continue;
+          ctx.fillStyle = heat > 0.35 ? bright : heat > 0.08 || ch === "#" || ch === "*" || ch === "+" ? mid : dim;
+          ctx.fillText(ch, (col + 0.5) * cellW, (row + 0.5) * cellH);
+        }
+      }
+    }
+
+    function frame(now: number) {
+      if (!running) return;
+      draw(now);
+      if (!reduceMotion.matches) raf = requestAnimationFrame(frame);
+    }
+
+    function play() {
+      if (running) return;
+      running = true;
+      if (reduceMotion.matches) {
+        draw(performance.now());
+        running = false;
+        return;
+      }
+      raf = requestAnimationFrame(frame);
+    }
+
+    function pause() {
+      running = false;
+      cancelAnimationFrame(raf);
+    }
+
+    function pointerPos(event: PointerEvent) {
+      const rect = canvas.getBoundingClientRect();
+      pointer.x = event.clientX - rect.left;
+      pointer.y = event.clientY - rect.top;
+      pointer.active = true;
+      if (reduceMotion.matches) draw(performance.now());
+    }
+
+    canvas.addEventListener("pointerenter", pointerPos);
+    canvas.addEventListener("pointermove", pointerPos);
+    canvas.addEventListener("pointerleave", () => {
+      pointer.active = false;
+      if (reduceMotion.matches) draw(performance.now());
+    });
+    canvas.addEventListener("pointerdown", pointerPos);
+
+    const onResize = () => {
+      layout();
+      draw(performance.now());
+    };
+    window.addEventListener("resize", onResize);
+
+    const themeObserver = new MutationObserver(() => draw(performance.now()));
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+    const onVisibility = () => {
+      if (document.hidden) pause();
+      else play();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    reduceMotion.addEventListener("change", () => {
+      pause();
+      play();
+    });
+
+    const startWhenReady = () => {
+      root.classList.add("is-live");
+      layout();
+      play();
+    };
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(startWhenReady).catch(startWhenReady);
+    } else {
+      startWhenReady();
+    }
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-ascii-plot]").forEach(mount);
+</script>
