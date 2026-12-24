@@ -29,6 +29,12 @@ function formatDate(d: Date): string {
   });
 }
 
+function categoryLabel(value: string): string {
+  return value === "blog" ? "writing" : value.replace("-", " ");
+}
+
+const categoryText = category ? categoryLabel(category) : "";
+
 const dataAttrs = filterable
   ? {
       "data-type": type,
@@ -47,9 +53,9 @@ const dataAttrs = filterable
         )
       }
       {
-        category && (
+        categoryText && categoryText !== type && (
           <span class="badge badge-teal-subtle">
-            {category.replace("-", " ")}
+            {categoryText}
           </span>
         )
       }

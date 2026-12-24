@@ -1,0 +1,142 @@
+---
+// About page - former homepage content
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SocialLinks from "../components/SocialLinks.astro";
+import ContentCard from "../components/ContentCard.astro";
+
+const allContent = (await getCollection("posts"))
+    .filter((p) => !p.data.draft && p.data.featured)
+    .map((p) => ({
+        ...p,
+        date: p.data.pubDate,
+        href: `/content/${p.slug}/`,
+    }))
+    .sort((a, b) => b.date.getTime() - a.date.getTime());
+---
+
+<BaseLayout
+    title="About | Andrew Getz"
+    description="Personal portfolio of Andrew Getz - developer, data analyst, and storyteller from Columbus, Ohio."
+>
+    <div class="page-container">
+        <section class="section">
+            <h2 class="subtitle">I make data do things</h2>
+            <p>
+                Hi, I'm Andrew. I'm a developer and data analyst based in
+                Columbus, Ohio. I work at the intersection of technology and
+                human experience -- building digital experiences and uncovering
+                insights from data that tell meaningful stories.
+            </p>
+        </section>
+
+        <div class="divider" aria-hidden="true"></div>
+
+        <section class="section" id="exploring">
+            <h2>What I'm Exploring Now</h2>
+            <p>
+                Currently exploring AI-powered workflows, building data
+                pipelines, and experimenting with new ways to make complex
+                information more accessible. More details coming soon.
+            </p>
+        </section>
+
+        <div class="divider" aria-hidden="true"></div>
+
+        <section class="section" id="featured">
+            <h2>Featured</h2>
+            <div class="items">
+                {
+                    allContent.map((item) => (
+                        <ContentCard
+                            href={item.href}
+                            title={item.data.title}
+                            description={item.data.description}
+                            date={item.date}
+                            type={item.data.type}
+                            category={item.data.category}
+                            tags={item.data.tags}
+                        />
+                    ))
+                }
+            </div>
+            <a href="/work" class="view-all">View all work &rarr;</a>
+        </section>
+
+        <div class="divider" aria-hidden="true"></div>
+
+        <section class="section" id="contact">
+            <h2>Get In Touch</h2>
+            <p>
+                Want to work together or just say hi? The fastest way to reach
+                me is a DM.
+            </p>
+            <SocialLinks layout="horizontal" showLabels={true} size="md" />
+        </section>
+    </div>
+</BaseLayout>
+
+<style>
+    .page-container {
+        max-width: 48rem;
+        margin: 0 auto;
+        padding: 0 var(--space-6) var(--space-8);
+    }
+
+    .section {
+        padding: var(--space-6) 0;
+    }
+
+    .section p:last-child {
+        margin-bottom: 0;
+    }
+
+    .subtitle {
+        margin-bottom: var(--space-4);
+    }
+
+    .divider {
+        width: 100%;
+        overflow: hidden;
+        white-space: nowrap;
+        user-select: none;
+    }
+
+    .divider::after {
+        content: "----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------";
+        font-family: var(--font-geist-mono);
+        font-size: var(--text-xs);
+        color: var(--text-tertiary);
+    }
+
+    .items {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-6);
+        margin-top: var(--space-6);
+    }
+
+    .view-all {
+        display: inline-block;
+        margin-top: var(--space-6);
+        font-size: var(--text-sm);
+        font-weight: 500;
+        color: var(--text-secondary);
+        text-decoration: none;
+        transition: color var(--transition-fast);
+    }
+
+    .view-all:hover {
+        color: var(--text-primary);
+    }
+
+    @media (max-width: 768px) {
+        .page-container {
+            padding: var(--space-6) var(--space-4);
+        }
+
+        .section {
+            padding: var(--space-4) 0;
+        }
+    }
+</style>
