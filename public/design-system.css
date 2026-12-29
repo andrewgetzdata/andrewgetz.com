@@ -307,12 +307,6 @@ button:focus-visible {
 }
 
 /* Utilities for Generous Whitespace (Swiss Design) */
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 var(--space-6);
-}
-
 .stack > * + * {
   margin-top: var(--space-4);
 }
@@ -430,9 +424,5 @@ button:focus-visible {
     --text-4xl: 2rem;
     --text-3xl: 1.5rem;
     --text-2xl: 1.25rem;
-  }
-
-  .container {
-    padding: 0 var(--space-4);
   }
 }
