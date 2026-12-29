@@ -465,17 +465,19 @@ import SocialLinks from "../components/SocialLinks.astro";
             </div>
         </section>
 
-        <div class="divider" aria-hidden="true"></div>
+        <!-- Contact details for printed and PDF copies; on screen they live on /connect -->
+        <div class="print-only">
+            <div class="divider" aria-hidden="true"></div>
 
-        <!-- Get In Touch -->
-        <section class="section" id="contact">
-            <h2>Get In Touch</h2>
-            <p>
-                Want to work together or just say hi? The fastest way to reach
-                me is a DM.
-            </p>
-            <SocialLinks layout="horizontal" showLabels={true} size="md" />
-        </section>
+            <section class="section">
+                <h2>Get In Touch</h2>
+                <p>
+                    Want to work together or just say hi? The fastest way to reach
+                    me is a DM.
+                </p>
+                <SocialLinks layout="horizontal" showLabels={true} size="md" />
+            </section>
+        </div>
     </div>
 </BaseLayout>
 
@@ -695,6 +697,12 @@ import SocialLinks from "../components/SocialLinks.astro";
         display: flex;
         flex-wrap: wrap;
         gap: var(--space-2);
+    }
+
+    @media screen {
+        .print-only {
+            display: none;
+        }
     }
 
     /* Print Styles */

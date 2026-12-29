@@ -63,6 +63,7 @@ const navLinks = [
   { href: '/about', label: 'who I am', active: currentPath.startsWith('/about') },
   { href: '/work', label: 'stuff I made', active: currentPath.startsWith('/work') || currentPath.startsWith('/content') },
   { href: '/resume', label: 'jobs I had', active: currentPath.startsWith('/resume') },
+  { href: '/connect', label: 'how I connect', active: currentPath.startsWith('/connect') },
 ].map((link) => ({
   ...link,
   // A post under /content marks its section, not the page itself.
@@ -205,7 +206,7 @@ const navLinks = [
         if (isOpen() && !menu.contains(event.target)) closeMenu();
       });
 
-      window.matchMedia('(max-width: 767.98px)').addEventListener('change', closeMenu);
+      window.matchMedia('(max-width: 895.98px)').addEventListener('change', closeMenu);
     })();
   </script>
 
@@ -255,10 +256,10 @@ const navLinks = [
     transform: none;
   }
 
-  /* Header Styles - Flat nav, flows with content */
+  /* Header Styles - Flat nav, wider than the 48rem page column so all four links fit on one line */
   .site-header {
     width: 100%;
-    max-width: 48rem;
+    max-width: 56rem;
     margin: 0 auto;
     padding: 0 var(--space-6);
     min-width: 0;
@@ -387,6 +388,13 @@ const navLinks = [
     .brand-link {
       font-size: clamp(1.7rem, 8.5vw, 2rem);
     }
+  }
+
+  /* The links collapse into the menu below 56rem, where the full row stops fitting. */
+  @media (max-width: 895.98px) {
+    .site-header {
+      max-width: 48rem;
+    }
 
     .nav-menu {
       display: block;
@@ -504,7 +512,7 @@ const navLinks = [
     }
   }
 
-  @media (max-width: 767.98px) and (hover: hover) {
+  @media (max-width: 895.98px) and (hover: hover) {
     .nav-toggle:hover {
       background: var(--control-bg-hover);
       box-shadow: 0 0 0 1px var(--control-border-hover);
@@ -519,7 +527,7 @@ const navLinks = [
     }
   }
 
-  @media (max-width: 767.98px) and (prefers-reduced-motion: reduce) {
+  @media (max-width: 895.98px) and (prefers-reduced-motion: reduce) {
     .nav-panel,
     .nav-chevron {
       transition: none;

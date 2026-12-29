@@ -43,6 +43,7 @@ src/
 │   ├── index.astro              # Homepage
 │   ├── resume.astro             # Resume page (print-friendly)
 │   ├── work.astro               # Content listing page with filters
+│   ├── connect.astro            # Contact links
 │   ├── content/[...slug].astro  # Dynamic content detail pages
 │   └── sitemap.xml.ts           # SEO sitemap generation
 
