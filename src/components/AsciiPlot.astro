@@ -277,7 +277,7 @@ const { name, fallback } = shapes[shape];
         const shows = (axis: number, side: number) => camera[axis] * side > CUBE;
         const faces = [0, 1, 2].filter((axis) => Math.abs(camera[axis]) > CUBE);
 
-        // Seen straight on, a solid cube is only a square, so its faces thin out and the far edges fade in.
+        // Seen straight on, a solid cube is only a square, so its faces dim a little and the far edges fade in.
         const second = camera.map(Math.abs).sort((a, b) => b - a)[1];
         const turned = Math.min(1, Math.max(0, (second - CUBE) / (cameraDistance * 0.3)));
         const reveal = 1 - turned * turned * (3 - 2 * turned);
@@ -337,7 +337,7 @@ const { name, fallback } = shapes[shape];
             const facing = (normal.x * lx + normal.y * ly + normal.z * lz) * side;
             const lambert = Math.max(0, facing / Math.hypot(lx, ly, lz));
             // Faces stop short of full brightness so the edges stand out.
-            return FACE_TONES[axis] * (0.65 + 0.35 * lambert) * (1 - 0.55 * reveal);
+            return FACE_TONES[axis] * (0.65 + 0.35 * lambert);
           }
           return 0;
         }
@@ -347,7 +347,8 @@ const { name, fallback } = shapes[shape];
             const px = col + 0.5;
             const py = row + 0.5;
             const face = faceShade(px, py);
-            const faceLight = face * 0.7;
+            // Dimming through opacity alone lets the far edges show without a whole face changing character.
+            const faceLight = face * 0.7 * (1 - 0.3 * reveal);
             let light = faceLight;
             let edgeCover = 0;
             // An edge lights each cell by how close it passes, so it slides between cells instead of jumping.
