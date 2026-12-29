@@ -4,7 +4,7 @@ A modern, performant personal portfolio and blog built with [Astro](https://astr
 
 ## 🚀 Features
 
-- **Modern Stack**: Built with Astro v5, TypeScript, and modern CSS
+- **Modern Stack**: Built with Astro v7, TypeScript, and modern CSS
 - **Design System**: Clean, minimalist design following Swiss design principles
 - **Performance**: Static site generation with excellent Core Web Vitals
 - **Content Management**: Markdown-based blog and project showcases
@@ -42,7 +42,7 @@ public/
 ## 🚀 Quick Start
 
 ```bash
-# Install dependencies
+# Install dependencies (needs Node 22.23.4 or newer)
 npm install
 
 # Start development server
