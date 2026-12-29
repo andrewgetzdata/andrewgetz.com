@@ -134,16 +134,21 @@ const currentPath = Astro.url.pathname;
         aria-controls="site-nav"
         aria-label="Open menu"
       >
-        menu
+        <svg class="icon-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        <svg class="icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
       </button>
 
-      <div class="nav-links" id="site-nav">
-        <a href="/about" class={`nav-link ${currentPath.startsWith('/about') ? 'active' : ''}`}>who I am</a>
-        <a href="/work" class={`nav-link ${currentPath.startsWith('/work') || currentPath.startsWith('/content') ? 'active' : ''}`}>stuff I made</a>
-        <a href="/resume" class={`nav-link ${currentPath.startsWith('/resume') ? 'active' : ''}`}>jobs I had</a>
-      </div>
+      <div class="nav-panel" id="site-nav">
+        <div class="nav-links">
+          <a href="/about" class={`nav-link ${currentPath.startsWith('/about') ? 'active' : ''}`}>who I am</a>
+          <a href="/work" class={`nav-link ${currentPath.startsWith('/work') || currentPath.startsWith('/content') ? 'active' : ''}`}>stuff I made</a>
+          <a href="/resume" class={`nav-link ${currentPath.startsWith('/resume') ? 'active' : ''}`}>jobs I had</a>
+        </div>
 
-      <ThemeToggle />
+        <div class="nav-theme">
+          <ThemeToggle />
+        </div>
+      </div>
     </nav>
   </header>
 
@@ -177,7 +182,7 @@ const currentPath = Astro.url.pathname;
       var panel = document.getElementById('site-nav');
       if (!toggle || !panel) return;
 
-      var mobileQuery = window.matchMedia('(max-width: 768px)');
+      var mobileQuery = window.matchMedia('(max-width: 767.98px)');
 
       function isOpen() {
         return toggle.getAttribute('aria-expanded') === 'true';
@@ -186,7 +191,6 @@ const currentPath = Astro.url.pathname;
       function setOpen(open) {
         toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
         toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-        toggle.textContent = open ? 'close' : 'menu';
         panel.classList.toggle('is-open', open);
       }
 
@@ -217,14 +221,7 @@ const currentPath = Astro.url.pathname;
         closeMenu();
       });
 
-      mobileQuery.addEventListener('change', function() {
-        closeMenu();
-        toggle.textContent = 'menu';
-        toggle.setAttribute('aria-label', 'Open menu');
-        toggle.setAttribute('aria-expanded', 'false');
-      });
-
-      closeMenu();
+      mobileQuery.addEventListener('change', closeMenu);
     })();
   </script>
 </body>
@@ -275,32 +272,43 @@ const currentPath = Astro.url.pathname;
     display: none;
     align-items: center;
     justify-content: center;
-    min-height: 44px;
-    min-width: 44px;
+    width: 44px;
+    height: 44px;
     margin-left: auto;
-    padding: var(--space-2) 0;
+    padding: 0;
     border: none;
-    border-radius: 0;
     background: transparent;
-    color: var(--text-secondary);
-    font-family: var(--font-geist-sans);
-    font-size: var(--text-base);
-    font-weight: 500;
-    line-height: 1;
-    text-transform: lowercase;
-    cursor: pointer;
-    transition: color var(--transition-fast);
+    color: var(--text-primary);
   }
 
   .nav-toggle:hover {
     background: transparent;
-    border-color: transparent;
-    color: var(--text-primary);
+    color: var(--text-secondary);
+  }
+
+  /* Overrides the global button:focus ring, which would box the icon after a tap. */
+  .nav-toggle:focus {
+    outline: none;
   }
 
   .nav-toggle:focus-visible {
     outline: 2px solid var(--accent-secondary);
-    outline-offset: 2px;
+    outline-offset: -2px;
+  }
+
+  .nav-toggle .icon-close,
+  .nav-toggle[aria-expanded="true"] .icon-open {
+    display: none;
+  }
+
+  .nav-toggle[aria-expanded="true"] .icon-close {
+    display: block;
+  }
+
+  /* On desktop the links and theme toggle lay out directly in the header row. */
+  .nav-panel,
+  .nav-theme {
+    display: contents;
   }
 
   .nav-links {
@@ -386,20 +394,15 @@ const currentPath = Astro.url.pathname;
   }
 
   /* Responsive */
-  @media (max-width: 768px) {
+  @media (max-width: 767.98px) {
     .site-header {
       padding: 0 var(--space-4);
     }
 
     .nav {
       flex-wrap: wrap;
-      align-items: center;
       gap: var(--space-3);
       padding: var(--space-4) 0;
-    }
-
-    .nav-brand {
-      order: 0;
     }
 
     .brand-link {
@@ -408,27 +411,27 @@ const currentPath = Astro.url.pathname;
 
     .nav-toggle {
       display: inline-flex;
-      order: 1;
+      /* Lines the icon, not its tap area, up with the page gutter. */
+      margin-right: -11px;
     }
 
-    .nav :global(.theme-switch) {
-      order: 2;
+    .nav-panel {
+      display: none;
+      width: 100%;
+      padding: var(--space-3) 0 var(--space-4);
+      border-top: 1px solid var(--border-primary);
+      border-bottom: 1px solid var(--border-primary);
+    }
+
+    .nav-panel.is-open {
+      display: block;
     }
 
     .nav-links {
-      display: none;
-      order: 3;
       flex-direction: column;
       align-items: stretch;
       gap: var(--space-1);
-      width: 100%;
       margin: 0;
-      padding: var(--space-4) 0 var(--space-2);
-      border-top: 1px solid var(--border-primary);
-    }
-
-    .nav-links.is-open {
-      display: flex;
     }
 
     .nav-link {
@@ -438,50 +441,29 @@ const currentPath = Astro.url.pathname;
       padding: var(--space-3) 0;
       font-family: var(--font-geist-sans);
       font-size: var(--text-lg);
-      font-weight: 500;
-      color: var(--text-secondary);
     }
 
-    .nav-link.active {
-      color: var(--text-primary);
-      font-weight: 500;
-      text-decoration: none;
+    .nav-theme {
+      display: flex;
+      margin-top: var(--space-3);
+      padding-top: var(--space-4);
+      border-top: 1px solid var(--border-primary);
     }
 
+    .nav-theme :global(.switch-option) {
+      width: 44px;
+      height: 44px;
+    }
+
+    .nav-theme :global(.switch-option:focus:not(:focus-visible)) {
+      outline: none;
+    }
+  }
+
+  @media (max-width: 768px) {
     .footer-text {
       padding: var(--space-6) 0;
       font-size: var(--text-xs);
-    }
-  }
-
-  /* Keep brand readable on the narrowest phones next to the menu and theme toggle. */
-  @media (max-width: 400px) {
-    .site-header {
-      padding: 0 var(--space-3);
-    }
-
-    .nav {
-      gap: var(--space-2);
-    }
-
-    .brand-link {
-      font-size: 1.75rem;
-    }
-  }
-
-  @media (max-width: 360px) {
-    .site-header {
-      padding: 0 var(--space-2);
-    }
-  }
-
-  @media (max-width: 340px) {
-    .nav {
-      gap: 4px;
-    }
-
-    .brand-link {
-      font-size: 1.4rem;
     }
   }
 </style>
