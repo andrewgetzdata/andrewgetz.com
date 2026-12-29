@@ -11,7 +11,7 @@ const allContent = (await getCollection("posts"))
     .map((p) => ({
         ...p,
         date: p.data.pubDate,
-        href: `/content/${p.slug}/`,
+        href: `/content/${p.id}/`,
     }))
     .sort((a, b) => b.date.getTime() - a.date.getTime())
     .slice(0, FEATURED_CAP);
