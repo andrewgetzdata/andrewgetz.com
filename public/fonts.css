@@ -1,74 +1,19 @@
-/* Geist Fonts - Official Vercel Design System Fonts */
-/* CDN fallback with local hosting */
+/* Geist fonts, self-hosted in public/fonts/ (Geist 1.7.0, SIL OFL 1.1, see /fonts/LICENSE.txt) */
 
+/* Variable file: one download covers every Geist Sans weight on the site */
 @font-face {
   font-family: 'Geist Sans';
-  src: url('https://fonts.vercel.app/geist-sans/Geist-Regular.woff2') format('woff2'),
-       url('/fonts/GeistSans-Regular.woff2') format('woff2');
+  src: url('/fonts/geist-sans/Geist-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Static file: Geist Mono is only used at 400, and this is smaller than the variable file */
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('/fonts/geist-mono/GeistMono-Regular.woff2') format('woff2');
   font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Geist Sans';
-  src: url('https://fonts.vercel.app/geist-sans/Geist-Medium.woff2') format('woff2'),
-       url('/fonts/GeistSans-Medium.woff2') format('woff2');
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Geist Sans';
-  src: url('https://fonts.vercel.app/geist-sans/Geist-SemiBold.woff2') format('woff2'),
-       url('/fonts/GeistSans-SemiBold.woff2') format('woff2');
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Geist Sans';
-  src: url('https://fonts.vercel.app/geist-sans/Geist-Bold.woff2') format('woff2'),
-       url('/fonts/GeistSans-Bold.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Geist Sans';
-  src: url('https://fonts.vercel.app/geist-sans/Geist-Black.woff2') format('woff2'),
-       url('/fonts/GeistSans-Black.woff2') format('woff2');
-  font-weight: 800;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Geist Mono';
-  src: url('https://fonts.vercel.app/geist-mono/GeistMono-Regular.woff2') format('woff2'),
-       url('/fonts/GeistMono-Regular.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Geist Mono';
-  src: url('https://fonts.vercel.app/geist-mono/GeistMono-Medium.woff2') format('woff2'),
-       url('/fonts/GeistMono-Medium.woff2') format('woff2');
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Geist Mono';
-  src: url('https://fonts.vercel.app/geist-mono/GeistMono-SemiBold.woff2') format('woff2'),
-       url('/fonts/GeistMono-SemiBold.woff2') format('woff2');
-  font-weight: 600;
   font-style: normal;
   font-display: swap;
 }
