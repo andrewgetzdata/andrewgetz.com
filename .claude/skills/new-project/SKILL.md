@@ -34,7 +34,7 @@ image:
 ---
 ```
 
-3. **Frontmatter schema reference** (from `src/content/config.ts`):
+3. **Frontmatter schema reference** (from `src/content.config.ts`):
    - `title` (string, required)
    - `description` (string, required)
    - `startDate` (Date, required)

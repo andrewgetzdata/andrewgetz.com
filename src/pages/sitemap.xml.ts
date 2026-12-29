@@ -13,7 +13,7 @@ export const GET: APIRoute = async ({ site }) => {
   ];
 
   const contentPages = posts.map(post => ({
-    path: `content/${post.slug}`,
+    path: `content/${post.id}`,
     lastmod: post.data.pubDate.toISOString().split('T')[0],
     priority: '0.5',
   }));

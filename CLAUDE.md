@@ -5,7 +5,7 @@ This document provides comprehensive guidance for Claude instances working on th
 ## Project Overview
 
 **Site**: Andrew Getz's personal portfolio and blog
-**Framework**: Astro v5.17.1 with TypeScript
+**Framework**: Astro v7.5.4 with TypeScript
 **Deployment**: GitHub Pages (via GitHub Actions)
 **Domain**: andrewgetz.com
 **Design System**: Vercel Geist design principles with black background aesthetic
@@ -14,7 +14,7 @@ This document provides comprehensive guidance for Claude instances working on th
 ## Quick Start Commands
 
 ```bash
-# Development
+# Development (needs Node 22.23.4 or newer)
 npm install              # Install dependencies
 npm run dev             # Start development server (localhost:4321)
 npm run build           # Build for production
@@ -35,8 +35,7 @@ src/
 │   ├── SocialLinks.astro    # Social media links
 │   └── Analytics.astro      # Privacy-focused analytics
 ├── content/            # Markdown content (managed by Astro collections)
-│   ├── posts/              # All content (.md files) — writing and work
-│   └── config.ts           # Content collection schema
+│   └── posts/              # All content (.md files) — writing and work
 ├── layouts/            # Page layout templates
 │   └── BaseLayout.astro     # Main layout with navigation, SEO
 ├── pages/              # File-based routing
@@ -46,6 +45,7 @@ src/
 │   ├── connect.astro            # ASCII cube and contact links
 │   ├── content/[...slug].astro  # Dynamic content detail pages
 │   └── sitemap.xml.ts           # SEO sitemap generation
+└── content.config.ts   # Content collection loader and schema
 
 public/
 ├── CNAME               # Custom domain (andrewgetz.com)
@@ -169,7 +169,7 @@ SITE_URL=https://andrewgetz.com
 
 ### Build Issues
 - **URL Errors**: Check `Astro.site` configuration in `astro.config.mjs`
-- **Content Errors**: Validate frontmatter against schema in `content/config.ts`
+- **Content Errors**: Validate frontmatter against schema in `src/content.config.ts`
 - **Type Errors**: Run `npm run build` to catch TypeScript issues
 
 ### Development Issues
