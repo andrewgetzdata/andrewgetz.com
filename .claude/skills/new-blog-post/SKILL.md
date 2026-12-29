@@ -26,7 +26,7 @@ view_source: "<optional: URL to source code>"
 ---
 ```
 
-3. **Frontmatter schema reference** (from `src/content/config.ts`):
+3. **Frontmatter schema reference** (from `src/content.config.ts`):
    - `title` (string, required)
    - `description` (string, required)
    - `pubDate` (Date, required)
