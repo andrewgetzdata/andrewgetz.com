@@ -31,17 +31,14 @@ npm run preview         # Preview production build
 ```
 src/
 ├── components/          # Reusable UI components
-│   ├── SiteFooter.astro     # Footer page links and social links
 │   ├── ThemeToggle.astro    # Dark/light mode toggle
 │   ├── SocialLinks.astro    # Social media links
 │   └── Analytics.astro      # Privacy-focused analytics
 ├── content/            # Markdown content (managed by Astro collections)
 │   ├── posts/              # All content (.md files) — writing and work
 │   └── config.ts           # Content collection schema
-├── data/               # Shared site data
-│   └── social-links.ts     # Social and contact links
 ├── layouts/            # Page layout templates
-│   └── BaseLayout.astro     # Main layout with navigation, footer, SEO
+│   └── BaseLayout.astro     # Main layout with navigation, SEO
 ├── pages/              # File-based routing
 │   ├── index.astro              # Homepage
 │   ├── resume.astro             # Resume page (print-friendly)
