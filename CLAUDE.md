@@ -44,6 +44,7 @@ src/
 │   ├── about.astro              # About content and featured strip at /about
 │   ├── resume.astro             # Resume page (print-friendly)
 │   ├── work.astro               # Content listing page with filters
+│   ├── connect.astro            # ASCII cube and contact links
 │   ├── content/[...slug].astro  # Dynamic content detail pages
 │   └── sitemap.xml.ts           # SEO sitemap generation
 └── content.config.ts   # Content collection loader and schema

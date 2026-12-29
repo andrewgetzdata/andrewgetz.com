@@ -1,0 +1,31 @@
+---
+// Connect page - rotating ASCII cube and contact links
+import BaseLayout from "../layouts/BaseLayout.astro";
+import AsciiIntro from "../components/AsciiIntro.astro";
+import SocialLinks from "../components/SocialLinks.astro";
+---
+
+<BaseLayout
+    title="how I connect | Andrew Getz"
+    description="Ways to contact Andrew Getz: GitHub, LinkedIn, email, and X."
+>
+    <AsciiIntro shape="cube" heading="how I connect" level="h1">
+        <p>
+            Want to work together or just say hi? The fastest way to reach me
+            is a DM.
+        </p>
+        <div class="contact-links">
+            <SocialLinks layout="horizontal" showLabels={true} size="md" />
+        </div>
+    </AsciiIntro>
+</BaseLayout>
+
+<style>
+    .contact-links {
+        margin-top: var(--space-4);
+    }
+
+    .contact-links :global(.social-links) {
+        justify-content: center;
+    }
+</style>
