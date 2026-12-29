@@ -61,6 +61,7 @@ import Analytics from '../components/Analytics.astro';
 // Determine active page for nav highlighting
 const currentPath = Astro.url.pathname;
 const navLinks = [
+  { href: '/', label: 'what I do', active: currentPath === '/' },
   { href: '/about', label: 'who I am', active: currentPath.startsWith('/about') },
   { href: '/work', label: 'stuff I made', active: currentPath.startsWith('/work') || currentPath.startsWith('/content') },
   { href: '/resume', label: 'jobs I had', active: currentPath.startsWith('/resume') },
@@ -68,7 +69,7 @@ const navLinks = [
 ].map((link) => ({
   ...link,
   // A post under /content marks its section, not the page itself.
-  current: currentPath.replace(/\/$/, '') === link.href ? ('page' as const) : link.active ? ('true' as const) : undefined,
+  current: (currentPath.replace(/\/$/, '') || '/') === link.href ? ('page' as const) : link.active ? ('true' as const) : undefined,
 }));
 ---
 
