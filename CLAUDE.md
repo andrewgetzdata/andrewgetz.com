@@ -36,14 +36,14 @@ src/
 │   ├── Analytics.astro      # Privacy-focused analytics
 │   ├── AsciiPlot.astro      # Rotating ASCII doughnut (/) or cube (/connect)
 │   ├── AsciiIntro.astro     # ASCII shape with a short intro below it (/ and /connect)
-│   └── ContentCard.astro    # Post card on /about and /work
+│   └── ContentCard.astro    # Post card on /work
 ├── content/            # Markdown content (managed by Astro collections)
 │   └── posts/              # All content (.md files) — writing and work
 ├── layouts/            # Page layout templates
 │   └── BaseLayout.astro     # Main layout with navigation, SEO
 ├── pages/              # File-based routing
 │   ├── index.astro              # Doughnut home at /, headed "what I do"
-│   ├── about.astro              # About content and featured strip at /about
+│   ├── about.astro              # About content at /about
 │   ├── resume.astro             # Resume page (print-friendly)
 │   ├── work.astro               # Content listing page with filters
 │   ├── connect.astro            # ASCII cube and contact links
@@ -70,7 +70,7 @@ All content lives in `src/content/posts/` with a unified schema:
   description: string     # Meta description
   pubDate: Date          # Publication date
   tags: string[]         # Topic tags (used for filtering)
-  featured: boolean      # Show in featured section on /about (3 newest only)
+  featured: boolean      # Not used by any page right now; leave false
   type: string           # Content type (e.g. "writing", "work")
   category: string       # Category (e.g. "web development", "blog"; "blog" displays as writing)
   view_source: string    # Link to source code (optional, blank if none)
