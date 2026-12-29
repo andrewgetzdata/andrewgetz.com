@@ -1,6 +1,7 @@
 ---
-// Connect page - contact links
+// Connect page - rotating ASCII cube and contact links
 import BaseLayout from "../layouts/BaseLayout.astro";
+import AsciiIntro from "../components/AsciiIntro.astro";
 import SocialLinks from "../components/SocialLinks.astro";
 ---
 
@@ -8,36 +9,23 @@ import SocialLinks from "../components/SocialLinks.astro";
     title="how I connect | Andrew Getz"
     description="Ways to contact Andrew Getz: GitHub, LinkedIn, email, and X."
 >
-    <div class="page-container">
-        <section class="section">
-            <h1>how I connect</h1>
-            <p>
-                Want to work together or just say hi? The fastest way to reach
-                me is a DM.
-            </p>
+    <AsciiIntro shape="cube" heading="how I connect" level="h1">
+        <p>
+            Want to work together or just say hi? The fastest way to reach me
+            is a DM.
+        </p>
+        <div class="contact-links">
             <SocialLinks layout="horizontal" showLabels={true} size="md" />
-        </section>
-    </div>
+        </div>
+    </AsciiIntro>
 </BaseLayout>
 
 <style>
-    .page-container {
-        max-width: 48rem;
-        margin: 0 auto;
-        padding: 0 var(--space-6) var(--space-8);
+    .contact-links {
+        margin-top: var(--space-4);
     }
 
-    .section {
-        padding: var(--space-6) 0;
-    }
-
-    @media (max-width: 768px) {
-        .page-container {
-            padding: var(--space-6) var(--space-4);
-        }
-
-        .section {
-            padding: var(--space-4) 0;
-        }
+    .contact-links :global(.social-links) {
+        justify-content: center;
     }
 </style>
