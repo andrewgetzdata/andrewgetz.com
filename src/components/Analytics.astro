@@ -10,7 +10,6 @@ const isProduction = import.meta.env.PROD;
 ---
 
 {isProduction && ANALYTICS_ID && ANALYTICS_PROVIDER === 'vercel' && (
-  <!-- Vercel Analytics -->
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -18,7 +17,6 @@ const isProduction = import.meta.env.PROD;
 )}
 
 {isProduction && ANALYTICS_ID && ANALYTICS_PROVIDER === 'plausible' && (
-  <!-- Plausible Analytics (Privacy-focused) -->
   <script
     defer
     data-domain={Astro.site?.hostname || 'andrewgetz.com'}
@@ -27,7 +25,6 @@ const isProduction = import.meta.env.PROD;
 )}
 
 {isProduction && ANALYTICS_ID && ANALYTICS_PROVIDER === 'google' && (
-  <!-- Google Analytics 4 -->
   <Fragment>
     <script async src={`https://www.googletagmanager.com/gtag/js?id=${ANALYTICS_ID}`}></script>
     <script is:inline define:vars={{ ANALYTICS_ID }}>

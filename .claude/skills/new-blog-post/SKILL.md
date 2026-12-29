@@ -26,7 +26,7 @@ draft: true
 ---
 ```
 
-3. **Frontmatter schema** (from `src/content/config.ts` — live source of truth):
+3. **Frontmatter schema** (from `src/content.config.ts` — live source of truth):
    - `title` (string, required)
    - `description` (string, required)
    - `pubDate` (Date, required)
@@ -54,7 +54,7 @@ draft: true
    - Home `/` is the doughnut intro; about content lives at `/about`
    - Live URL after publish: `https://andrewgetz.com/content/<slug>/`
 
-7. **Validate** with `npm run build` (catches schema errors). Set `draft: false` when ready to ship, then commit and push to `main`.
+7. **Validate** with `npm run build` (catches schema errors). When ready to ship, set `draft: false`, commit on a new branch, push that branch, and open a PR into `main`. Do not push to `main` directly: it requires an approving review. Merging the PR publishes the post.
 
 8. **Optional** — run the `edit-copy` skill on the file before publishing.
 

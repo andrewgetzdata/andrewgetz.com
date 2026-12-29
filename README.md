@@ -4,7 +4,7 @@ Personal portfolio and writing site at [andrewgetz.com](https://andrewgetz.com),
 
 ## Features
 
-- **Modern stack**: Astro v5, TypeScript, modern CSS
+- **Modern stack**: Astro v7, TypeScript, modern CSS
 - **Design system**: Clean, minimalist Geist-inspired UI (dark default + light theme)
 - **Performance**: Static site generation
 - **Content**: Markdown via Astro Content Collections (`src/content/posts/`)
@@ -20,7 +20,7 @@ Personal portfolio and writing site at [andrewgetz.com](https://andrewgetz.com),
 - **Typography**: Geist Sans, Geist Mono, Geist Pixel
 - **Content**: Markdown + frontmatter, Astro Content Collections
 - **Deployment**: GitHub Pages via GitHub Actions
-- **Analytics**: Privacy-focused (Plausible)
+- **Analytics**: Optional (Vercel, Plausible, or Google); off by default
 
 ## Project Structure
 
@@ -28,15 +28,15 @@ Personal portfolio and writing site at [andrewgetz.com](https://andrewgetz.com),
 src/
 ├── components/      # Reusable UI components
 ├── content/
-│   ├── posts/       # All writing and work (Markdown)
-│   └── config.ts    # Content collection schema
+│   └── posts/       # All writing and work (Markdown)
 ├── layouts/         # Page layout templates
-└── pages/           # File-based routing
-    ├── index.astro  # Doughnut home at /
-    ├── about.astro  # About content and featured strip at /about
-    ├── work.astro   # Listing at /work
-    ├── resume.astro # Resume at /resume
-    └── content/     # Detail pages at /content/<slug>/
+├── pages/           # File-based routing
+│   ├── index.astro  # Doughnut home at /
+│   ├── about.astro  # About content and featured strip at /about
+│   ├── work.astro   # Listing at /work
+│   ├── resume.astro # Resume at /resume
+│   └── content/     # Detail pages at /content/<slug>/
+└── content.config.ts # Content collection loader and schema
 
 public/
 ├── CNAME              # Custom domain (andrewgetz.com)
@@ -50,7 +50,7 @@ Nav: the brand links to `/`. Labels are `who I am` (`/about`), `stuff I made` (`
 ## Quick Start
 
 ```bash
-# Install dependencies
+# Install dependencies (needs Node 22.23.4 or newer)
 npm install
 
 # Start development server (localhost:4321)
@@ -118,7 +118,7 @@ Design tokens live in `public/design-system.css`:
 
 ## Deployment
 
-Push to `main` → GitHub Actions (`.github/workflows/deploy.yml`) builds with `npm ci` + `astro build` and deploys to GitHub Pages. Custom domain: `andrewgetz.com` (`public/CNAME`).
+Open a PR into `main`, which requires an approving review. Merging it runs GitHub Actions (`.github/workflows/deploy.yml`), which builds with `npm ci` + `npm run build` and deploys to GitHub Pages. Custom domain: `andrewgetz.com` (`public/CNAME`).
 
 ## Documentation
 

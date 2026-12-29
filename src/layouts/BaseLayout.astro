@@ -59,6 +59,15 @@ import Analytics from '../components/Analytics.astro';
 
 // Determine active page for nav highlighting
 const currentPath = Astro.url.pathname;
+const navLinks = [
+  { href: '/about', label: 'who I am', active: currentPath.startsWith('/about') },
+  { href: '/work', label: 'stuff I made', active: currentPath.startsWith('/work') || currentPath.startsWith('/content') },
+  { href: '/resume', label: 'jobs I had', active: currentPath.startsWith('/resume') },
+].map((link) => ({
+  ...link,
+  // A post under /content marks its section, not the page itself.
+  current: currentPath.replace(/\/$/, '') === link.href ? ('page' as const) : link.active ? ('true' as const) : undefined,
+}));
 ---
 
 <!DOCTYPE html>
@@ -66,8 +75,11 @@ const currentPath = Astro.url.pathname;
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- ThemeToggle keeps this in step with the active theme -->
+  <meta name="theme-color" content="#000000" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="icon" href="/favicon.ico" />
+  <link rel="preload" href="/fonts/geist-pixel/GeistPixel-Circle.woff2" as="font" type="font/woff2" crossorigin />
   <meta name="generator" content={Astro.generator} />
 
   <!-- SEO Meta Tags -->
@@ -109,7 +121,7 @@ const currentPath = Astro.url.pathname;
   <Analytics />
 
   <!-- Preload Critical Resources -->
-  <link rel="preconnect" href="https://fonts.vercel.app" />
+  <link rel="preload" href="/fonts/geist-sans/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
 
   <!-- Import Design System Styles -->
   <link rel="stylesheet" href="/fonts.css" />
@@ -122,33 +134,85 @@ const currentPath = Astro.url.pathname;
 
   <!-- Header with Navigation and Theme Toggle -->
   <header class="site-header">
-    <nav class="nav">
+    <nav class="nav" aria-label="Primary">
       <div class="nav-brand">
-        <a href="/" class="brand-link">Andrew Getz</a>
+        <a href="/" class="brand-link" translate="no">Andrew Getz</a>
       </div>
 
-      <div class="nav-right">
-        <a href="/about" class={`nav-link ${currentPath.startsWith('/about') ? 'active' : ''}`}>who I am</a>
-        <a href="/work" class={`nav-link ${currentPath.startsWith('/work') || currentPath.startsWith('/content') ? 'active' : ''}`}>stuff I made</a>
-        <a href="/resume" class={`nav-link ${currentPath.startsWith('/resume') ? 'active' : ''}`}>jobs I had</a>
-        <ThemeToggle />
+      <!-- Site links in a disclosure, not role="menu": they stay plain links in the Tab order -->
+      <div class="nav-menu">
+        <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav">
+          more
+          <svg class="nav-chevron" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8.7 10.85a1 1 0 0 1-1.4 0L1.93 5.5 3 4.44l5 5 5-5 1.06 1.06z"/></svg>
+        </button>
+
+        <div class="nav-panel" id="site-nav">
+          <ul class="nav-links">
+            {navLinks.map(({ href, label, active, current }) => (
+              <li><a href={href} class:list={['nav-link', { active }]} aria-current={current}>{label}</a></li>
+            ))}
+          </ul>
+
+          <div class="nav-theme">
+            <ThemeToggle />
+          </div>
+        </div>
       </div>
     </nav>
   </header>
+
+  <script is:inline>
+    (function() {
+      var menu = document.querySelector('.nav-menu');
+      var toggle = menu.querySelector('.nav-toggle');
+      var panel = menu.querySelector('.nav-panel');
+
+      function isOpen() {
+        return toggle.getAttribute('aria-expanded') === 'true';
+      }
+
+      function setOpen(open) {
+        toggle.setAttribute('aria-expanded', String(open));
+        panel.classList.toggle('is-open', open);
+      }
+
+      function closeMenu() {
+        setOpen(false);
+      }
+
+      toggle.addEventListener('click', function() {
+        setOpen(!isOpen());
+      });
+
+      panel.addEventListener('click', function(event) {
+        if (event.target.closest('a')) closeMenu();
+      });
+
+      // The menu floats over the page, so it closes once keyboard focus moves past it.
+      menu.addEventListener('focusout', function(event) {
+        if (event.relatedTarget && !menu.contains(event.relatedTarget)) closeMenu();
+      });
+
+      document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape' && isOpen()) {
+          closeMenu();
+          toggle.focus();
+        }
+      });
+
+      // iOS Safari does not send click events for taps on plain page content.
+      document.addEventListener('pointerdown', function(event) {
+        if (isOpen() && !menu.contains(event.target)) closeMenu();
+      });
+
+      window.matchMedia('(max-width: 767.98px)').addEventListener('change', closeMenu);
+    })();
+  </script>
 
   <!-- Main Content Area -->
   <main id="main" class="main-content">
     <slot />
   </main>
-
-  <!-- Footer -->
-  <footer class="site-footer">
-    <div class="container">
-      <p class="footer-text">
-        &copy; {new Date().getFullYear()} Andrew Getz. Built with <a href="https://astro.build" target="_blank" rel="noopener">Astro</a>.
-      </p>
-    </div>
-  </footer>
 
   <!-- Theme initialization script - runs before page render -->
   <script is:inline>
@@ -166,19 +230,20 @@ const currentPath = Astro.url.pathname;
   /* Skip Link for Accessibility */
   .skip-link {
     position: absolute;
-    top: -40px;
+    top: 6px;
     left: 6px;
+    transform: translateY(calc(-100% - 12px));
     background: var(--accent-secondary);
     color: var(--text-inverse);
     padding: var(--space-2) var(--space-4);
     text-decoration: none;
     border-radius: var(--radius);
     z-index: 1000;
-    transition: top var(--transition-fast);
+    transition: transform var(--transition-fast);
   }
 
   .skip-link:focus {
-    top: 6px;
+    transform: none;
   }
 
   /* Header Styles - Flat nav, flows with content */
@@ -203,6 +268,31 @@ const currentPath = Astro.url.pathname;
     min-width: 0;
   }
 
+  .nav-toggle {
+    display: none;
+  }
+
+  /* On desktop the links and theme toggle lay out directly in the header row. */
+  .nav-menu,
+  .nav-panel,
+  .nav-links li,
+  .nav-theme {
+    display: contents;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    margin: 0 0 0 auto;
+    padding: 0;
+    list-style: none;
+  }
+
+  .nav :global(.theme-switch) {
+    flex-shrink: 0;
+  }
+
   .brand-link {
     display: inline-block;
     max-width: 100%;
@@ -223,13 +313,6 @@ const currentPath = Astro.url.pathname;
   .brand-link:hover {
     color: var(--accent-secondary);
     text-decoration: none;
-  }
-
-  .nav-right {
-    display: flex;
-    align-items: center;
-    gap: var(--space-6);
-    flex-shrink: 0;
   }
 
   .nav-link {
@@ -253,108 +336,165 @@ const currentPath = Astro.url.pathname;
 
   /* Main Content */
   .main-content {
-    flex: 1;
     min-width: 0;
-    min-height: calc(100vh - 8rem);
-  }
-
-  /* Footer */
-  .site-footer {
-    border-top: 1px solid var(--border-primary);
-    margin-top: auto;
-  }
-
-  .footer-text {
-    text-align: center;
-    color: var(--text-tertiary);
-    font-size: var(--text-sm);
-    padding: var(--space-8) 0;
-    margin: 0;
-  }
-
-  .footer-text a {
-    color: var(--text-secondary);
-    transition: color var(--transition-fast);
-  }
-
-  .footer-text a:hover {
-    color: var(--accent-secondary);
   }
 
   /* Responsive */
-  @media (max-width: 768px) {
+  @media (max-width: 767.98px) {
     .site-header {
       padding: 0 var(--space-4);
     }
 
     .nav {
+      gap: var(--space-3);
       padding: var(--space-4) 0;
     }
 
     .brand-link {
-      font-size: 2.25rem;
+      font-size: clamp(1.7rem, 8.5vw, 2rem);
     }
 
-    .nav-right {
-      gap: var(--space-3) var(--space-4);
+    .nav-menu {
+      display: block;
+      position: relative;
+      flex-shrink: 0;
     }
 
+    /* Geist secondary button, medium, with chevron */
+    .nav-toggle {
+      display: block;
+      position: relative;
+      height: 36px;
+      padding: 0 46px 0 16px;
+      border: none;
+      border-radius: 6px;
+      background: var(--control-bg);
+      box-shadow: 0 0 0 1px var(--control-border);
+      line-height: 21px;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    /* Extends the 36px button to a 44px tap area. */
+    .nav-toggle::after {
+      content: '';
+      position: absolute;
+      inset: -4px 0;
+    }
+
+    .nav-chevron {
+      position: absolute;
+      top: 11px;
+      right: 12px;
+      color: var(--control-icon);
+      transition: transform var(--transition-fast), color var(--transition-fast);
+    }
+
+    .nav-toggle[aria-expanded="true"] .nav-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Geist menu */
+    .nav-panel {
+      display: none;
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      z-index: 100;
+      width: 200px;
+      padding: 6px;
+      border-radius: 12px;
+      background: var(--control-bg);
+      box-shadow: var(--shadow-menu);
+      opacity: 0;
+      transition: opacity var(--transition-fast), display var(--transition-fast) allow-discrete;
+    }
+
+    .nav-panel.is-open {
+      display: block;
+      opacity: 1;
+      transition: none;
+    }
+
+    .nav-links {
+      display: block;
+    }
+
+    .nav-links li {
+      display: block;
+      margin: 0;
+    }
+
+    /* 40px rows, Geist's size below 768px, plus 2px above and below for a 44px tap area. */
     .nav-link {
-      font-size: var(--text-sm);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      height: 44px;
+      padding: 0 8px;
+      border: solid transparent;
+      border-width: 2px 0;
+      border-radius: 6px / 8px;
+      background-clip: padding-box;
+      color: var(--text-primary);
+      font-weight: 400;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    .footer-text {
-      padding: var(--space-6) 0;
-      font-size: var(--text-xs);
-    }
-  }
-
-  /* Shrink the brand so the full labels stay on one line. */
-  @media (max-width: 631px) {
-    .site-header {
-      padding: 0 var(--space-2);
+    .nav-link:active,
+    .nav-link[aria-current] {
+      background-color: var(--item-highlight);
     }
 
-    .nav {
-      column-gap: var(--space-2);
+    .nav-link[aria-current] {
+      font-weight: 500;
     }
 
-    .nav-right {
-      gap: var(--space-1) 0.3rem;
+    .nav-link:focus-visible {
+      outline: 2px solid var(--accent-secondary);
+      outline-offset: -2px;
     }
 
-    .brand-link {
-      font-size: 1.15rem;
-    }
-
-    .nav-link {
-      font-size: var(--text-xs);
-      padding: var(--space-1) 0;
-    }
-
-    .nav-right :global(.switch-option) {
-      width: 22px;
-      height: 22px;
-    }
-  }
-
-  @media (max-width: 400px) {
-    .nav {
-      column-gap: 4px;
-    }
-
-    .brand-link {
-      font-size: 1.05rem;
+    .nav-theme {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      height: 51px;
+      margin: 6px -6px 0;
+      padding: 6px 14px 0;
+      border-top: 1px solid var(--separator);
+      /* Spreads the 24px options so each gets a 44px tap area. */
+      --switch-gap: 20px;
     }
   }
 
-  @media (max-width: 375px) {
-    .site-header {
-      padding: 0 4px;
+  @media (max-width: 767.98px) and (hover: hover) {
+    .nav-toggle:hover {
+      background: var(--control-bg-hover);
+      box-shadow: 0 0 0 1px var(--control-border-hover);
     }
 
-    .brand-link {
-      font-size: 0.9rem;
+    .nav-toggle:hover .nav-chevron {
+      color: var(--text-primary);
+    }
+
+    .nav-link:hover {
+      background-color: var(--item-highlight);
+    }
+  }
+
+  @media (max-width: 767.98px) and (prefers-reduced-motion: reduce) {
+    .nav-panel,
+    .nav-chevron {
+      transition: none;
+    }
+  }
+
+  @media print {
+    .nav-toggle {
+      display: none;
     }
   }
 </style>
