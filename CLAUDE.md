@@ -38,7 +38,7 @@ src/
 │   ├── posts/              # All content (.md files) — writing and work
 │   └── config.ts           # Content collection schema
 ├── layouts/            # Page layout templates
-│   └── BaseLayout.astro     # Main layout with navigation, footer, SEO
+│   └── BaseLayout.astro     # Main layout with navigation, SEO
 ├── pages/              # File-based routing
 │   ├── index.astro              # Homepage
 │   ├── resume.astro             # Resume page (print-friendly)
@@ -48,10 +48,10 @@ src/
 
 public/
 ├── CNAME               # Custom domain (andrewgetz.com)
-├── fonts.css           # Geist font definitions with CDN fallback
+├── fonts.css           # Geist @font-face rules (self-hosted)
 ├── design-system.css   # Complete design system CSS
 ├── robots.txt          # SEO crawler guidance
-└── fonts/              # Geist Pixel font files
+└── fonts/              # Geist Sans, Mono and Pixel files, plus their licence
 ```
 
 ### Content Collection Schema
@@ -88,7 +88,7 @@ All frontmatter properties should be present in every post in the same order. If
 - **Primary Font**: Geist Sans (UI and body text)
 - **Monospace Font**: Geist Mono (code and technical content)
 - **Display Font**: Geist Pixel (headings and brand)
-- **Font Loading**: CDN primary, local fallback for performance
+- **Font Loading**: Self-hosted. The files are committed in `public/fonts/` and nothing is imported from an npm package at build time. Geist Sans is the variable file (all weights); Geist Mono is Regular (400) only, so add a file and `@font-face` rule before using another mono weight
 - **Scale**: Systematic type scale from `--text-xs` to `--text-6xl`
 
 ### Color System
@@ -144,7 +144,7 @@ All frontmatter properties should be present in every post in the same order. If
 
 ### Performance Optimizations
 - **Static Generation**: All pages pre-built at compile time
-- **Font Optimization**: Preload critical fonts, CDN fallbacks
+- **Font Optimization**: Self-hosted woff2 files, Geist Sans preloaded, `font-display: swap`
 - **Minimal JavaScript**: Only essential interactive components
 - **CSS Optimization**: Single CSS file, efficient selectors
 
