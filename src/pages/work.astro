@@ -123,13 +123,14 @@ function categoryLabel(category: string): string {
       });
     }
 
+    // Only touches the filter params, so campaign params and #anchors survive.
     function syncUrl() {
-      const params = new URLSearchParams();
-      if (activeType !== 'all') params.set('type', activeType);
-      if (activeTag !== 'all') params.set('tag', activeTag);
-      const qs = params.toString();
-      const next = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
-      window.history.replaceState(null, '', next);
+      const url = new URL(window.location.href);
+      for (const [key, value] of [['type', activeType], ['tag', activeTag]]) {
+        if (value === 'all') url.searchParams.delete(key);
+        else url.searchParams.set(key, value);
+      }
+      window.history.replaceState(window.history.state, '', url);
     }
 
     function filterItems() {
@@ -146,17 +147,17 @@ function categoryLabel(category: string): string {
       if (emptyState) emptyState.hidden = visible > 0;
     }
 
-    function applyFilters({ updateUrl = true } = {}) {
+    function applyFilters() {
       setActive(typeButtons, 'data-filter', activeType);
       setActive(tagButtons, 'data-tag', activeTag);
       filterItems();
-      if (updateUrl) syncUrl();
     }
 
     typeButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
         activeType = btn.getAttribute('data-filter') || 'all';
         applyFilters();
+        syncUrl();
       });
     });
 
@@ -164,12 +165,13 @@ function categoryLabel(category: string): string {
       btn.addEventListener('click', () => {
         activeTag = btn.getAttribute('data-tag') || 'all';
         applyFilters();
+        syncUrl();
       });
     });
 
     window.addEventListener('popstate', () => {
       ({ type: activeType, tag: activeTag } = readParams());
-      applyFilters({ updateUrl: false });
+      applyFilters();
     });
 
     applyFilters();
