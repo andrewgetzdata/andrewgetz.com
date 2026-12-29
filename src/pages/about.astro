@@ -5,6 +5,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import SocialLinks from "../components/SocialLinks.astro";
 import ContentCard from "../components/ContentCard.astro";
 
+// Policy: /about featured strip caps at 3 (newest first). Prefer featured: false on new posts.
+const FEATURED_CAP = 3;
 const allContent = (await getCollection("posts"))
     .filter((p) => !p.data.draft && p.data.featured)
     .map((p) => ({
@@ -12,7 +14,8 @@ const allContent = (await getCollection("posts"))
         date: p.data.pubDate,
         href: `/content/${p.id}/`,
     }))
-    .sort((a, b) => b.date.getTime() - a.date.getTime());
+    .sort((a, b) => b.date.getTime() - a.date.getTime())
+    .slice(0, FEATURED_CAP);
 ---
 
 <BaseLayout
@@ -60,7 +63,7 @@ const allContent = (await getCollection("posts"))
                     ))
                 }
             </div>
-            <a href="/work" class="view-all">View all work &rarr;</a>
+            <a href="/work" class="view-all">View all writing &rarr;</a>
         </section>
 
         <div class="divider" aria-hidden="true"></div>
