@@ -90,7 +90,7 @@ Your content here...
 | `type` | `"writing"` for articles; `"code"` / `"work"` for project writeups |
 | `category` | e.g. `"blog"` (shown as writing), `"web development"` |
 | `view_source` | GitHub URL if relevant; else `""` |
-| `featured` | `true` shows on the featured strip at `/about` |
+| `featured` | `true` puts it in the featured strip at `/about`, which shows the 3 newest featured posts |
 | `draft` | `true` hides from listing pages while drafting |
 
 Live URLs: `https://andrewgetz.com/content/<slug>/`. Listing page: `/work` (`stuff I made`). About content lives at `/about`.

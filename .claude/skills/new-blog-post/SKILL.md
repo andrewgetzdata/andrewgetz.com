@@ -31,7 +31,7 @@ draft: true
    - `description` (string, required)
    - `pubDate` (Date, required)
    - `tags` (string[], default `[]`)
-   - `featured` (boolean, default `false`) — featured strip on `/about`; keep selective
+   - `featured` (boolean, default `false`) — featured strip on `/about`, which shows only the 3 newest featured posts; keep selective
    - `type` (string) — `"writing"` for articles; `"code"` / `"work"` for build writeups (prefer `new-project` skill for those)
    - `category` (string) — e.g. `"blog"` (shown as writing), `"web development"`
    - `view_source` (string) — GitHub URL if relevant; else `""`

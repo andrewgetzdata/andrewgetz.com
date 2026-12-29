@@ -33,7 +33,7 @@ draft: true
    - `description` (string, required)
    - `pubDate` (Date, required) — publication / ship date for the writeup
    - `tags` (string[], default `[]`) — reuse from existing posts where possible
-   - `featured` (boolean, default `false`) — featured strip on `/about`; keep selective
+   - `featured` (boolean, default `false`) — featured strip on `/about`, which shows only the 3 newest featured posts; keep selective
    - `type` (string) — `"code"` for build/case-study writeups; `"work"` is also fine when that fits better
    - `category` (string) — e.g. `"web development"`
    - `view_source` (string) — GitHub / source URL if relevant; else `""`

@@ -70,7 +70,7 @@ All content lives in `src/content/posts/` with a unified schema:
   description: string     # Meta description
   pubDate: Date          # Publication date
   tags: string[]         # Topic tags (used for filtering)
-  featured: boolean      # Show in featured section on /about
+  featured: boolean      # Show in featured section on /about (3 newest only)
   type: string           # Content type (e.g. "writing", "work")
   category: string       # Category (e.g. "web development", "blog"; "blog" displays as writing)
   view_source: string    # Link to source code (optional, blank if none)
