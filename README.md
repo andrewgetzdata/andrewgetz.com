@@ -35,6 +35,7 @@ src/
 │   ├── about.astro  # About content and featured strip at /about
 │   ├── work.astro   # Listing at /work
 │   ├── resume.astro # Resume at /resume
+│   ├── connect.astro # ASCII cube and contact links at /connect
 │   └── content/     # Detail pages at /content/<slug>/
 └── content.config.ts # Content collection loader and schema
 
@@ -42,10 +43,11 @@ public/
 ├── CNAME              # Custom domain (andrewgetz.com)
 ├── design-system.css  # Design system
 ├── fonts.css          # Typography definitions
+├── og-default.png     # Default share image
 └── robots.txt         # SEO configuration
 ```
 
-Nav: the brand links to `/`. Labels are `who I am` (`/about`), `stuff I made` (`/work`), and `jobs I had` (`/resume`).
+Nav: at every width the header shows only the name, which links to `/`, and a `more` menu. The menu holds the theme switcher and five links, in this order: `what I do` (`/`), `who I am` (`/about`), `stuff I made` (`/work`), `jobs I had` (`/resume`), and `how I connect` (`/connect`).
 
 ## Quick Start
 
@@ -118,7 +120,7 @@ Design tokens live in `public/design-system.css`:
 
 ## Deployment
 
-Open a PR into `main`, which requires an approving review. Merging it runs GitHub Actions (`.github/workflows/deploy.yml`), which builds with `npm ci` + `npm run build` and deploys to GitHub Pages. Custom domain: `andrewgetz.com` (`public/CNAME`).
+Open a PR into `main`. Merging it runs GitHub Actions (`.github/workflows/deploy.yml`), which builds with `npm ci` + `npm run build` and deploys to GitHub Pages. Custom domain: `andrewgetz.com` (`public/CNAME`).
 
 ## Documentation
 

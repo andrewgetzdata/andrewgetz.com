@@ -34,13 +34,15 @@ src/
 │   ├── ThemeToggle.astro    # Dark/light mode toggle
 │   ├── SocialLinks.astro    # Social media links
 │   ├── Analytics.astro      # Privacy-focused analytics
-│   └── AsciiPlot.astro      # Rotating ASCII doughnut on the home page
+│   ├── AsciiPlot.astro      # Rotating ASCII doughnut (/) or cube (/connect)
+│   ├── AsciiIntro.astro     # ASCII shape with a short intro below it (/ and /connect)
+│   └── ContentCard.astro    # Post card on /about and /work
 ├── content/            # Markdown content (managed by Astro collections)
 │   └── posts/              # All content (.md files) — writing and work
 ├── layouts/            # Page layout templates
 │   └── BaseLayout.astro     # Main layout with navigation, SEO
 ├── pages/              # File-based routing
-│   ├── index.astro              # Doughnut home at /
+│   ├── index.astro              # Doughnut home at /, headed "what I do"
 │   ├── about.astro              # About content and featured strip at /about
 │   ├── resume.astro             # Resume page (print-friendly)
 │   ├── work.astro               # Content listing page with filters
@@ -53,6 +55,7 @@ public/
 ├── CNAME               # Custom domain (andrewgetz.com)
 ├── fonts.css           # Geist @font-face rules (self-hosted)
 ├── design-system.css   # Complete design system CSS
+├── og-default.png      # Default share image
 ├── robots.txt          # SEO crawler guidance
 └── fonts/              # Geist Sans, Mono and Pixel files, plus their licence
 ```
@@ -124,12 +127,12 @@ All frontmatter properties should be present in every post in the same order. If
 2. Add all frontmatter fields in the standard order (see schema above)
 3. Write content in Markdown
 4. Build and preview: `npm run build && npm run preview`
-5. Commit on a new branch and open a PR into `main` (it requires an approving review); merging deploys the site
+5. Commit on a new branch and open a PR into `main`; merging deploys the site
 
 ### Updating Navigation
 - Edit `src/layouts/BaseLayout.astro`
-- Brand links to `/`
-- Current labels: `who I am` (`/about`), `stuff I made` (`/work`), `jobs I had` (`/resume`)
+- The header shows only the name (links to `/`) and a `more` menu at every width; the menu holds the page links and the theme switcher
+- Current labels, set in `navLinks`, in order: `what I do` (`/`), `who I am` (`/about`), `stuff I made` (`/work`), `jobs I had` (`/resume`), `how I connect` (`/connect`)
 - Ensure accessibility attributes are maintained
 
 ### Modifying Design System
