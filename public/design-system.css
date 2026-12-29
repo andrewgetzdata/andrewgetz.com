@@ -3,6 +3,8 @@
 
 /* CSS Custom Properties for Design System */
 :root {
+  color-scheme: dark;
+
   /* Colors - Dark/Black Background Theme */
   --bg-primary: #000000;
   --bg-secondary: #0a0a0a;
@@ -27,6 +29,15 @@
   --border-primary: #333333;
   --border-secondary: #1a1a1a;
   --border-hover: #525252;
+
+  /* Controls and menus - values measured from vercel.com/geist */
+  --control-bg: #0a0a0a;
+  --control-bg-hover: #1f1f1f;
+  --control-border: #2e2e2e;
+  --control-border-hover: rgba(255, 255, 255, 0.24);
+  --control-icon: #8f8f8f;
+  --item-highlight: rgba(255, 255, 255, 0.06);
+  --separator: rgba(255, 255, 255, 0.145);
 
   /* Spacing Scale - Consistent and Systematic */
   --space-1: 0.25rem;
@@ -74,6 +85,8 @@
   --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-border: 0 0 0 1px var(--separator), 0 0 0 1px var(--bg-primary);
+  --shadow-menu: 0 0 0 1px var(--separator), 0 1px 1px rgba(0, 0, 0, 0.02), 0 4px 8px -4px rgba(0, 0, 0, 0.04), 0 16px 24px -8px rgba(0, 0, 0, 0.06), 0 0 0 1px var(--bg-primary);
 
   /* Transitions */
   --transition-fast: 150ms ease;
@@ -83,6 +96,8 @@
 
 /* Light Theme Override (for theme toggle) */
 [data-theme="light"] {
+  color-scheme: light;
+
   --bg-primary: #ffffff;
   --bg-secondary: #fafafa;
   --bg-tertiary: #f5f5f5;
@@ -97,6 +112,13 @@
   --border-primary: #e5e5e5;
   --border-secondary: #f0f0f0;
   --border-hover: #d1d1d1;
+
+  --control-bg: #ffffff;
+  --control-bg-hover: #f2f2f2;
+  --control-border: #ebebeb;
+  --control-border-hover: rgba(0, 0, 0, 0.21);
+  --item-highlight: rgba(0, 0, 0, 0.05);
+  --separator: rgba(0, 0, 0, 0.08);
 }
 
 /* Reset and Base Styles */
@@ -117,6 +139,12 @@ html {
   scroll-behavior: smooth;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 body {
   margin: 0;
   padding: 0;
@@ -130,6 +158,10 @@ body {
 }
 
 /* Typography Hierarchy */
+h1, h2, h3, h4, h5, h6 {
+  text-wrap: balance;
+}
+
 /* H1/H2 use pixel circle font by default, H3+ use Geist Sans */
 h1, h2 {
   margin: 0;
@@ -261,7 +293,7 @@ button {
   background-color: var(--bg-primary);
   color: var(--text-primary);
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
 }
 
 button:hover {
@@ -269,7 +301,7 @@ button:hover {
   border-color: var(--border-hover);
 }
 
-button:focus {
+button:focus-visible {
   outline: 2px solid var(--accent-secondary);
   outline-offset: 2px;
 }
