@@ -64,6 +64,7 @@ const navLinks = [
   { href: '/about', label: 'who I am', active: currentPath.startsWith('/about') },
   { href: '/work', label: 'stuff I made', active: currentPath.startsWith('/work') || currentPath.startsWith('/content') },
   { href: '/resume', label: 'jobs I had', active: currentPath.startsWith('/resume') },
+  { href: '/connect', label: 'how I connect', active: currentPath.startsWith('/connect') },
 ].map((link) => ({
   ...link,
   // A post under /content marks its section, not the page itself.
@@ -161,8 +162,8 @@ const navLinks = [
 
         <div class="nav-panel" id="site-nav">
           <ul class="nav-links">
-            {navLinks.map(({ href, label, active, current }) => (
-              <li><a href={href} class:list={['nav-link', { active }]} aria-current={current}>{label}</a></li>
+            {navLinks.map(({ href, label, current }) => (
+              <li><a href={href} class="nav-link" aria-current={current}>{label}</a></li>
             ))}
           </ul>
 
@@ -217,8 +218,6 @@ const navLinks = [
       document.addEventListener('pointerdown', function(event) {
         if (isOpen() && !menu.contains(event.target)) closeMenu();
       });
-
-      window.matchMedia('(max-width: 767.98px)').addEventListener('change', closeMenu);
     })();
   </script>
 
@@ -272,31 +271,6 @@ const navLinks = [
     min-width: 0;
   }
 
-  .nav-toggle {
-    display: none;
-  }
-
-  /* On desktop the links and theme toggle lay out directly in the header row. */
-  .nav-menu,
-  .nav-panel,
-  .nav-links li,
-  .nav-theme {
-    display: contents;
-  }
-
-  .nav-links {
-    display: flex;
-    align-items: center;
-    gap: var(--space-6);
-    margin: 0 0 0 auto;
-    padding: 0;
-    list-style: none;
-  }
-
-  .nav :global(.theme-switch) {
-    flex-shrink: 0;
-  }
-
   .brand-link {
     display: inline-block;
     max-width: 100%;
@@ -319,23 +293,120 @@ const navLinks = [
     text-decoration: none;
   }
 
+  .nav-menu {
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  /* Geist secondary button, medium, with chevron */
+  .nav-toggle {
+    display: block;
+    position: relative;
+    height: 36px;
+    padding: 0 46px 0 16px;
+    border: none;
+    border-radius: 6px;
+    background: var(--control-bg);
+    box-shadow: 0 0 0 1px var(--control-border);
+    line-height: 21px;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--transition-fast), box-shadow var(--transition-fast);
+  }
+
+  /* Extends the 36px button to a 44px tap area. */
+  .nav-toggle::after {
+    content: '';
+    position: absolute;
+    inset: -4px 0;
+  }
+
+  .nav-chevron {
+    position: absolute;
+    top: 11px;
+    right: 12px;
+    color: var(--control-icon);
+    transition: transform var(--transition-fast), color var(--transition-fast);
+  }
+
+  .nav-toggle[aria-expanded="true"] .nav-chevron {
+    transform: rotate(180deg);
+  }
+
+  /* Geist menu */
+  .nav-panel {
+    display: none;
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 100;
+    width: 200px;
+    padding: 6px;
+    border-radius: 12px;
+    background: var(--control-bg);
+    box-shadow: var(--shadow-menu);
+    opacity: 0;
+    transition: opacity var(--transition-fast), display var(--transition-fast) allow-discrete;
+  }
+
+  .nav-panel.is-open {
+    display: block;
+    opacity: 1;
+    transition: none;
+  }
+
+  .nav-links {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .nav-links li {
+    margin: 0;
+  }
+
+  /* 40px rows, Geist's phone size, plus 2px above and below for a 44px tap area. */
   .nav-link {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    height: 44px;
+    padding: 0 8px;
+    border: solid transparent;
+    border-width: 2px 0;
+    border-radius: 6px / 8px;
+    background-clip: padding-box;
+    color: var(--text-primary);
     font-size: var(--text-base);
-    font-weight: 500;
-    color: var(--text-secondary);
+    font-weight: 400;
     text-decoration: none;
     white-space: nowrap;
-    transition: color var(--transition-fast);
-    padding: var(--space-2) 0;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  .nav-link:hover {
-    color: var(--text-primary);
-    text-decoration: none;
+  .nav-link:active,
+  .nav-link[aria-current] {
+    background-color: var(--item-highlight);
   }
 
-  .nav-link.active {
-    color: var(--text-primary);
+  .nav-link[aria-current] {
+    font-weight: 500;
+  }
+
+  .nav-link:focus-visible {
+    outline: 2px solid var(--accent-secondary);
+    outline-offset: -2px;
+  }
+
+  .nav-theme {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    height: 51px;
+    margin: 6px -6px 0;
+    padding: 6px 14px 0;
+    border-top: 1px solid var(--separator);
   }
 
   /* Main Content */
@@ -344,7 +415,7 @@ const navLinks = [
   }
 
   /* Responsive */
-  @media (max-width: 767.98px) {
+  @media (max-width: 768px) {
     .site-header {
       padding: 0 var(--space-4);
     }
@@ -357,124 +428,9 @@ const navLinks = [
     .brand-link {
       font-size: clamp(1.7rem, 8.5vw, 2rem);
     }
-
-    .nav-menu {
-      display: block;
-      position: relative;
-      flex-shrink: 0;
-    }
-
-    /* Geist secondary button, medium, with chevron */
-    .nav-toggle {
-      display: block;
-      position: relative;
-      height: 36px;
-      padding: 0 46px 0 16px;
-      border: none;
-      border-radius: 6px;
-      background: var(--control-bg);
-      box-shadow: 0 0 0 1px var(--control-border);
-      line-height: 21px;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-      transition: background-color var(--transition-fast), box-shadow var(--transition-fast);
-    }
-
-    /* Extends the 36px button to a 44px tap area. */
-    .nav-toggle::after {
-      content: '';
-      position: absolute;
-      inset: -4px 0;
-    }
-
-    .nav-chevron {
-      position: absolute;
-      top: 11px;
-      right: 12px;
-      color: var(--control-icon);
-      transition: transform var(--transition-fast), color var(--transition-fast);
-    }
-
-    .nav-toggle[aria-expanded="true"] .nav-chevron {
-      transform: rotate(180deg);
-    }
-
-    /* Geist menu */
-    .nav-panel {
-      display: none;
-      position: absolute;
-      top: calc(100% + 10px);
-      right: 0;
-      z-index: 100;
-      width: 200px;
-      padding: 6px;
-      border-radius: 12px;
-      background: var(--control-bg);
-      box-shadow: var(--shadow-menu);
-      opacity: 0;
-      transition: opacity var(--transition-fast), display var(--transition-fast) allow-discrete;
-    }
-
-    .nav-panel.is-open {
-      display: block;
-      opacity: 1;
-      transition: none;
-    }
-
-    .nav-links {
-      display: block;
-    }
-
-    .nav-links li {
-      display: block;
-      margin: 0;
-    }
-
-    /* 40px rows, Geist's size below 768px, plus 2px above and below for a 44px tap area. */
-    .nav-link {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      height: 44px;
-      padding: 0 8px;
-      border: solid transparent;
-      border-width: 2px 0;
-      border-radius: 6px / 8px;
-      background-clip: padding-box;
-      color: var(--text-primary);
-      font-weight: 400;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .nav-link:active,
-    .nav-link[aria-current] {
-      background-color: var(--item-highlight);
-    }
-
-    .nav-link[aria-current] {
-      font-weight: 500;
-    }
-
-    .nav-link:focus-visible {
-      outline: 2px solid var(--accent-secondary);
-      outline-offset: -2px;
-    }
-
-    .nav-theme {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      height: 51px;
-      margin: 6px -6px 0;
-      padding: 6px 14px 0;
-      border-top: 1px solid var(--separator);
-      /* Spreads the 24px options so each gets a 44px tap area. */
-      --switch-gap: 20px;
-    }
   }
 
-  @media (max-width: 767.98px) and (hover: hover) {
+  @media (hover: hover) {
     .nav-toggle:hover {
       background: var(--control-bg-hover);
       box-shadow: 0 0 0 1px var(--control-border-hover);
@@ -489,7 +445,7 @@ const navLinks = [
     }
   }
 
-  @media (max-width: 767.98px) and (prefers-reduced-motion: reduce) {
+  @media (prefers-reduced-motion: reduce) {
     .nav-panel,
     .nav-chevron {
       transition: none;
@@ -497,7 +453,7 @@ const navLinks = [
   }
 
   @media print {
-    .nav-toggle {
+    .nav-menu {
       display: none;
     }
   }

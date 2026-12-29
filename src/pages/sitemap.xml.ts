@@ -9,6 +9,7 @@ export const GET: APIRoute = async ({ site }) => {
     { path: 'about', lastmod: new Date().toISOString().split('T')[0], priority: '0.9' },
     { path: 'resume', lastmod: new Date().toISOString().split('T')[0], priority: '0.8' },
     { path: 'work', lastmod: new Date().toISOString().split('T')[0], priority: '0.7' },
+    { path: 'connect', lastmod: new Date().toISOString().split('T')[0], priority: '0.6' },
   ];
 
   const contentPages = posts.map(post => ({
