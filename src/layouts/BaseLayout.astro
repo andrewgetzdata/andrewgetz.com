@@ -11,6 +11,8 @@ export interface Props {
   publishedTime?: string;
   modifiedTime?: string;
   tags?: string[];
+  /** Set to false on pages that already end with the social links. */
+  footerSocialLinks?: boolean;
 }
 
 const {
@@ -21,7 +23,8 @@ const {
   type = 'website',
   publishedTime,
   modifiedTime,
-  tags = []
+  tags = [],
+  footerSocialLinks = true
 } = Astro.props;
 
 // Generate canonical URL
@@ -56,6 +59,7 @@ const structuredData = {
 // Import components
 import ThemeToggle from '../components/ThemeToggle.astro';
 import Analytics from '../components/Analytics.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 
 // Determine active page for nav highlighting
 const currentPath = Astro.url.pathname;
@@ -214,14 +218,7 @@ const navLinks = [
     <slot />
   </main>
 
-  <!-- Footer -->
-  <footer class="site-footer">
-    <div class="container">
-      <p class="footer-text">
-        &copy; {new Date().getFullYear()} Andrew Getz. Built with <a href="https://astro.build" target="_blank" rel="noopener">Astro</a>.
-      </p>
-    </div>
-  </footer>
+  <SiteFooter pages={navLinks} showSocialLinks={footerSocialLinks} />
 
   <!-- Theme initialization script - runs before page render -->
   <script is:inline>
@@ -236,6 +233,14 @@ const navLinks = [
 </html>
 
 <style>
+  /* Keeps the footer at the bottom of the window on short pages */
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
   /* Skip Link for Accessibility */
   .skip-link {
     position: absolute;
@@ -347,30 +352,6 @@ const navLinks = [
   .main-content {
     flex: 1;
     min-width: 0;
-    min-height: calc(100vh - 8rem);
-  }
-
-  /* Footer */
-  .site-footer {
-    border-top: 1px solid var(--border-primary);
-    margin-top: auto;
-  }
-
-  .footer-text {
-    text-align: center;
-    color: var(--text-tertiary);
-    font-size: var(--text-sm);
-    padding: var(--space-8) 0;
-    margin: 0;
-  }
-
-  .footer-text a {
-    color: var(--text-secondary);
-    transition: color var(--transition-fast);
-  }
-
-  .footer-text a:hover {
-    color: var(--accent-secondary);
   }
 
   /* Responsive */
@@ -527,15 +508,13 @@ const navLinks = [
   }
 
   @media print {
+    body {
+      display: block;
+      min-height: 0;
+    }
+
     .nav-toggle {
       display: none;
-    }
-  }
-
-  @media (max-width: 768px) {
-    .footer-text {
-      padding: var(--space-6) 0;
-      font-size: var(--text-xs);
     }
   }
 </style>
