@@ -38,7 +38,7 @@ src/
 │   ├── posts/              # All content (.md files) — writing and work
 │   └── config.ts           # Content collection schema
 ├── layouts/            # Page layout templates
-│   └── BaseLayout.astro     # Main layout with navigation, footer, SEO
+│   └── BaseLayout.astro     # Main layout with navigation, SEO
 ├── pages/              # File-based routing
 │   ├── index.astro              # Homepage
 │   ├── resume.astro             # Resume page (print-friendly)
