@@ -47,7 +47,7 @@ public/
 └── robots.txt         # SEO configuration
 ```
 
-Nav: at every width the header shows only the name, which links to `/`, and a menu button labelled with the current page. Posts under `/content` show `stuff I made`, and pages outside the nav show `more`. The menu holds the theme switcher and five links, in this order: `what I do` (`/`), `who I am` (`/about`), `stuff I made` (`/work`), `jobs I had` (`/resume`), and `how I connect` (`/connect`).
+Nav: at every width the header shows the name, which links to `/`, with the current page's label below it, and an icon-only menu button. Posts under `/content` show `stuff I made` as a link to that page, and pages outside the nav show the name alone. The menu holds the theme switcher and five links, in this order: `what I do` (`/`), `who I am` (`/about`), `stuff I made` (`/work`), `jobs I had` (`/resume`), and `how I connect` (`/connect`).
 
 ## Quick Start
 

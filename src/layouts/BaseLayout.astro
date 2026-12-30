@@ -71,8 +71,8 @@ const navLinks = [
   // A post under /content marks its section, not the page itself.
   current: (currentPath.replace(/\/$/, '') || '/') === link.href ? ('page' as const) : link.active ? ('true' as const) : undefined,
 }));
-// Pages outside the nav, such as a 404, have no label of their own.
-const menuLabel = navLinks.find((link) => link.active)?.label ?? 'more';
+// The header's second line. Pages outside the nav, such as a 404, show the name alone.
+const section = navLinks.find((link) => link.active);
 ---
 
 <!DOCTYPE html>
@@ -152,15 +152,20 @@ const menuLabel = navLinks.find((link) => link.active)?.label ?? 'more';
   <!-- Header with Navigation and Theme Toggle -->
   <header class="site-header">
     <nav class="nav" aria-label="Primary">
-      <div class="nav-brand">
+      <div class:list={['nav-brand', { 'nav-brand-alone': !section }]}>
         <a href="/" class="brand-link" translate="no">Andrew Getz</a>
+        {section && (
+          <div class="nav-section">
+            <span aria-hidden="true">/</span>{' '}
+            {section.current === 'page' ? section.label : <a href={section.href} class="nav-section-link">{section.label}</a>}
+          </div>
+        )}
       </div>
 
       <!-- Site links in a disclosure, not role="menu": they stay plain links in the Tab order -->
       <div class="nav-menu">
-        <button type="button" class="nav-toggle" aria-label={`${menuLabel}, menu`} aria-expanded="false" aria-controls="site-nav">
-          {menuLabel}
-          <svg class="nav-chevron" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8.7 10.85a1 1 0 0 1-1.4 0L1.93 5.5 3 4.44l5 5 5-5 1.06 1.06z"/></svg>
+        <button type="button" class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1 4h14v1.5H1zM1 10.5h14V12H1z"/></svg>
         </button>
 
         <div class="nav-panel" id="site-nav">
@@ -269,7 +274,7 @@ const menuLabel = navLinks.find((link) => link.active)?.label ?? 'more';
   .nav {
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-start;
     gap: var(--space-4);
     padding: var(--space-6) 0;
     min-width: 0;
@@ -277,26 +282,55 @@ const menuLabel = navLinks.find((link) => link.active)?.label ?? 'more';
 
   .nav-brand {
     min-width: 0;
-  }
-
-  .brand-link {
-    display: inline-block;
-    max-width: 100%;
+    height: 3.1875rem;
     font-family: var(--font-pixel-circle);
-    font-size: 3.1rem;
     font-weight: 500;
-    color: var(--text-primary);
-    text-decoration: none;
-    text-transform: lowercase;
-    letter-spacing: 0.02em;
     line-height: 1;
+    text-transform: lowercase;
     white-space: nowrap;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  .nav-brand-alone {
+    padding-top: 1rem;
+  }
+
+  .brand-link {
+    display: block;
+    font-size: 1.7rem;
+    letter-spacing: 0.02em;
+    line-height: 1.75rem;
+    color: var(--text-primary);
+    text-decoration: none;
     transition: color var(--transition-fast);
   }
 
-  .brand-link:hover {
+  .nav-section {
+    margin-top: 0.4375rem;
+    color: var(--text-primary);
+    font-size: 1rem;
+    letter-spacing: 0.02em;
+    /* The font's dots turn grey at this size on 1x screens. A hairline stroke keeps them as bright as the name. */
+    -webkit-text-stroke: 0.25px;
+  }
+
+  .nav-section-link {
+    position: relative;
+    color: inherit;
+    text-decoration: none;
+    transition: color var(--transition-fast);
+  }
+
+  /* Extends the short line to an easier tap area, clear of the name above. */
+  .nav-section-link::after {
+    content: '';
+    position: absolute;
+    inset: -4px -8px -12px;
+  }
+
+  .brand-link:hover,
+  .nav-section-link:hover {
     color: var(--accent-secondary);
     text-decoration: none;
   }
@@ -304,19 +338,22 @@ const menuLabel = navLinks.find((link) => link.active)?.label ?? 'more';
   .nav-menu {
     position: relative;
     flex-shrink: 0;
+    /* Centers the icon on the visible gap between the name and the line below it. */
+    margin-top: calc(1.9375rem - 18px);
   }
 
-  /* Geist secondary button, medium, with chevron */
+  /* Geist secondary button, medium, icon only */
   .nav-toggle {
-    display: block;
+    display: grid;
+    place-items: center;
     position: relative;
+    width: 36px;
     height: 36px;
-    padding: 0 46px 0 16px;
+    padding: 0;
     border: none;
     border-radius: 6px;
     background: var(--control-bg);
     box-shadow: 0 0 0 1px var(--control-border);
-    line-height: 21px;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
     transition: background-color var(--transition-fast), box-shadow var(--transition-fast);
@@ -326,19 +363,7 @@ const menuLabel = navLinks.find((link) => link.active)?.label ?? 'more';
   .nav-toggle::after {
     content: '';
     position: absolute;
-    inset: -4px 0;
-  }
-
-  .nav-chevron {
-    position: absolute;
-    top: 11px;
-    right: 12px;
-    color: var(--control-icon);
-    transition: transform var(--transition-fast), color var(--transition-fast);
-  }
-
-  .nav-toggle[aria-expanded="true"] .nav-chevron {
-    transform: rotate(180deg);
+    inset: -4px;
   }
 
   /* Geist menu */
@@ -437,21 +462,6 @@ const menuLabel = navLinks.find((link) => link.active)?.label ?? 'more';
       gap: var(--space-3);
       padding: var(--space-4) 0;
     }
-
-    .brand-link {
-      /* Leaves room for the longest menu label, so the name is the same size on every page. */
-      font-size: clamp(1rem, 16vw - 1.8rem, 2rem);
-    }
-  }
-
-  @media (max-width: 480px) {
-    .nav-toggle {
-      padding: 0 32px 0 12px;
-    }
-
-    .nav-chevron {
-      right: 10px;
-    }
   }
 
   @media (hover: hover) {
@@ -460,25 +470,30 @@ const menuLabel = navLinks.find((link) => link.active)?.label ?? 'more';
       box-shadow: 0 0 0 1px var(--control-border-hover);
     }
 
-    .nav-toggle:hover .nav-chevron {
-      color: var(--text-primary);
-    }
-
     .nav-link:hover {
       background-color: var(--item-highlight);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .nav-panel,
-    .nav-chevron {
+    .nav-panel {
       transition: none;
     }
   }
 
   @media print {
+    .nav-section,
     .nav-menu {
       display: none;
+    }
+
+    .nav-brand {
+      height: auto;
+    }
+
+    .brand-link {
+      font-size: 2rem;
+      line-height: 1;
     }
   }
 </style>
