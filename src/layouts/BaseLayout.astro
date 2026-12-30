@@ -71,6 +71,8 @@ const navLinks = [
   // A post under /content marks its section, not the page itself.
   current: (currentPath.replace(/\/$/, '') || '/') === link.href ? ('page' as const) : link.active ? ('true' as const) : undefined,
 }));
+// Pages outside the nav, such as a 404, have no label of their own.
+const menuLabel = navLinks.find((link) => link.active)?.label ?? 'more';
 ---
 
 <!DOCTYPE html>
@@ -156,15 +158,20 @@ const navLinks = [
 
       <!-- Site links in a disclosure, not role="menu": they stay plain links in the Tab order -->
       <div class="nav-menu">
-        <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav">
-          more
+        <button type="button" class="nav-toggle" aria-label={`${menuLabel}, menu`} aria-expanded="false" aria-controls="site-nav">
+          {menuLabel}
           <svg class="nav-chevron" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8.7 10.85a1 1 0 0 1-1.4 0L1.93 5.5 3 4.44l5 5 5-5 1.06 1.06z"/></svg>
         </button>
 
         <div class="nav-panel" id="site-nav">
           <ul class="nav-links">
             {navLinks.map(({ href, label, current }) => (
-              <li><a href={href} class="nav-link" aria-current={current}>{label}</a></li>
+              <li>
+                <a href={href} class="nav-link" aria-current={current}>
+                  {current && <svg class="nav-check" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M15.56 4 6.24 13.32a1.75 1.75 0 0 1-2.48 0L.44 10 1.5 8.94l3.32 3.32c.1.1.26.1.36 0L14.5 2.94z"/></svg>}
+                  {label}
+                </a>
+              </li>
             ))}
           </ul>
 
@@ -395,6 +402,11 @@ const navLinks = [
     font-weight: 500;
   }
 
+  .nav-check {
+    flex-shrink: 0;
+    margin-right: auto;
+  }
+
   .nav-link:focus-visible {
     outline: 2px solid var(--accent-secondary);
     outline-offset: -2px;
@@ -427,7 +439,18 @@ const navLinks = [
     }
 
     .brand-link {
-      font-size: clamp(1.7rem, 8.5vw, 2rem);
+      /* Leaves room for the longest menu label, so the name is the same size on every page. */
+      font-size: clamp(1rem, 16vw - 1.8rem, 2rem);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .nav-toggle {
+      padding: 0 32px 0 12px;
+    }
+
+    .nav-chevron {
+      right: 10px;
     }
   }
 
