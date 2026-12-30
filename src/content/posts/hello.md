@@ -25,6 +25,6 @@ There are a ton of open questions:
 
 Being that I won't be following a "traditional" method to publishing, it begs the question — what will I be doing? First, I am going to write about my story. How I ended up being who I am today, some of the lessons that I've learned along the way, and perhaps even some of my fears. From there, we will see where things go. Perhaps I'll write about my career turned hobby of analytics, perhaps it will be a catalyst to a story of improvement, or maybe it will take a turn and be a narrative story.
 
-I am not a professional writer, so there's bound to be some grammatical mistakes along thew way but I hope whoever is reading this will be forgiving enough to see past them. It's an experiment. Instead of not knowing and doing nothing, I'm give it a try and see if I can figure out the what along the way. If it sucks and I hate it, I'll stop; at least I tried.
+I am not a professional writer, so there's bound to be some grammatical mistakes along the way but I hope whoever is reading this will be forgiving enough to see past them. It's an experiment. Instead of not knowing and doing nothing, I'll give it a try and see if I can figure out the what along the way. If it sucks and I hate it, I'll stop; at least I tried.
 
 Perhaps one person out there will still get a small sliver of value out of it; perhaps that one person is you.

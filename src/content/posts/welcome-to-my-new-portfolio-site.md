@@ -8,6 +8,8 @@ view_source: ""
 draft: false
 ---
 
+This post describes an earlier version of the site.
+
 I'm excited to introduce my completely redesigned portfolio and personal website. After using Jekyll for several years, I decided it was time for a fresh start with modern tools and a design that better reflects my current work and aesthetic preferences.
 
 ## Why the Redesign?
