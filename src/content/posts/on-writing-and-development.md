@@ -2,10 +2,8 @@
 title: "On Writing and Development"
 description: "Exploring the parallels between writing and programming, and how both benefit from clarity and purpose."
 pubDate: 2026-01-15
-tags: ["craft"]
+tags: ["writing", "craft"]
 featured: true
-type: "writing"
-category: "blog"
 view_source: ""
 draft: false
 ---

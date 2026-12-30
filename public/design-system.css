@@ -328,43 +328,6 @@ button:focus-visible {
   line-height: 1.5;
 }
 
-.badge-writing {
-  color: #a1a1a1;
-  background: rgba(161, 161, 161, 0.1);
-  border: 1px solid rgba(161, 161, 161, 0.2);
-}
-
-.badge-work {
-  color: #a1a1a1;
-  background: rgba(161, 161, 161, 0.1);
-  border: 1px solid rgba(161, 161, 161, 0.2);
-}
-
-
-.badge-web-development {
-  color: #0070f3;
-  background: rgba(0, 112, 243, 0.1);
-  border: 1px solid rgba(0, 112, 243, 0.2);
-}
-
-.badge-data-analysis {
-  color: #a855f7;
-  background: rgba(168, 85, 247, 0.1);
-  border: 1px solid rgba(168, 85, 247, 0.2);
-}
-
-.badge-automation {
-  color: #f97316;
-  background: rgba(249, 115, 22, 0.1);
-  border: 1px solid rgba(249, 115, 22, 0.2);
-}
-
-.badge-content {
-  color: #14b8a6;
-  background: rgba(20, 184, 166, 0.1);
-  border: 1px solid rgba(20, 184, 166, 0.2);
-}
-
 /* Geist-style subtle badge variants */
 .badge-blue-subtle {
   color: #3b82f6;
@@ -413,10 +376,6 @@ button:focus-visible {
   background: rgba(236, 72, 153, 0.1);
   border: 1px solid rgba(236, 72, 153, 0.2);
 }
-
-/* Skill badge aliases */
-.badge-development { color: #3b82f6; background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.2); }
-.badge-tools { color: #f97316; background: rgba(249, 115, 22, 0.1); border: 1px solid rgba(249, 115, 22, 0.2); }
 
 /* Long-form article body — readable contrast; Sans headings (not pixel/lowercase) */
 .post-body p,

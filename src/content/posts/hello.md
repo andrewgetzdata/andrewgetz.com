@@ -2,10 +2,8 @@
 title: "Hello World 👋"
 description: "My first blog post ever."
 pubDate: 2023-01-17
-tags: ["personal"]
+tags: ["writing", "personal"]
 featured: false
-type: "writing"
-category: "blog"
 view_source: ""
 draft: false
 ---

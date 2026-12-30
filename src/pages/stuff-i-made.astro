@@ -3,6 +3,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ContentCard from '../components/ContentCard.astro';
+import { tagClass } from '../tag-colors';
 
 const allContent = (await getCollection('posts'))
   .filter(p => !p.data.draft)
@@ -12,9 +13,6 @@ const allContent = (await getCollection('posts'))
     href: `/content/${p.id}/`,
   }))
   .sort((a, b) => b.date.getTime() - a.date.getTime());
-
-// Collect unique types from frontmatter
-const types = ['all', ...new Set(allContent.map(c => c.data.type).filter(Boolean))];
 
 // Collect unique tags from all content
 const allTags = [...new Set(allContent.flatMap(c => c.data.tags))].sort();
@@ -27,24 +25,24 @@ const allTags = [...new Set(allContent.flatMap(c => c.data.tags))].sort();
   <div class="page-container">
     <section class="section">
       <p class="page-description">
-        a collection of work, writing, and experiments spanning analytics engineering, data engineering, and building with AI — use the filters below to explore by type or tag
+        a collection of work, writing, and experiments spanning analytics engineering, data engineering, and building with AI — use the filters below to explore by tag
       </p>
 
-      <div class="filters" role="group" aria-label="Filter content">
-        {types.map(type => (
-          <button
-            class={`filter-btn ${type === 'all' ? 'active' : ''}`}
-            data-filter={type}
-          >
-            {type === 'all' ? 'all types' : type}
-          </button>
-        ))}
-      </div>
-
       <div class="filters" role="group" aria-label="Filter by tag">
-        <button class="filter-btn tag-btn active" data-tag="all">all tags</button>
-        {allTags.map(tag => (
-          <button class="filter-btn tag-btn" data-tag={tag}>{tag}</button>
+        {['', ...allTags].map(tag => (
+          <button
+            type="button"
+            class={tag ? `${tagClass(tag)} filter-btn` : 'badge filter-btn filter-all'}
+            data-tag={tag}
+            aria-pressed={tag ? 'false' : 'true'}
+          >
+            <span class="filter-label">
+              <svg class="filter-check" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+                <path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" />
+              </svg>
+              {tag || 'all tags'}
+            </span>
+          </button>
         ))}
       </div>
 
@@ -55,8 +53,6 @@ const allTags = [...new Set(allContent.flatMap(c => c.data.tags))].sort();
             title={item.data.title}
             description={item.data.description}
             date={item.date}
-            type={item.data.type}
-            category={item.data.category}
             tags={item.data.tags}
             filterable
           />
@@ -64,7 +60,7 @@ const allTags = [...new Set(allContent.flatMap(c => c.data.tags))].sort();
       </div>
 
       <p class="empty-state" id="empty-state" hidden>
-        No posts match these filters. Clear a filter or try another tag.
+        No posts have all of these tags. Clear one or try another.
       </p>
     </section>
   </div>
@@ -72,86 +68,67 @@ const allTags = [...new Set(allContent.flatMap(c => c.data.tags))].sort();
 
 <script>
   document.addEventListener('DOMContentLoaded', () => {
-    const typeButtons = document.querySelectorAll<HTMLButtonElement>('.filter-btn:not(.tag-btn)');
-    const tagButtons = document.querySelectorAll<HTMLButtonElement>('.tag-btn');
-    const items = document.querySelectorAll<HTMLElement>('.item[data-type]');
+    const buttons = document.querySelectorAll<HTMLButtonElement>('.filter-btn');
+    const items = document.querySelectorAll<HTMLElement>('.item[data-tags]');
     const emptyState = document.getElementById('empty-state');
 
-    const validTypes = new Set(
-      [...typeButtons].map((btn) => btn.getAttribute('data-filter')).filter(Boolean) as string[]
-    );
-    const validTags = new Set(
-      [...tagButtons].map((btn) => btn.getAttribute('data-tag')).filter(Boolean) as string[]
+    // Links shared before types and categories became tags use ?type= and ?category=.
+    // Keep reading them: those links are still out there.
+    const filterParams = ['type', 'category', 'tag'];
+    const renamedTags = new Map([['blog', 'writing']]);
+
+    const linkKey = (tag: string) => tag.trim().toLowerCase().replace(/-/g, ' ');
+    const knownTags = new Map(
+      [...buttons].flatMap(({ dataset: { tag } }) => (tag ? [[linkKey(tag), tag] as const] : []))
     );
 
-    function readParams(): { type: string; tag: string } {
+    function readTags(): Set<string> {
       const params = new URLSearchParams(window.location.search);
-      const typeParam = params.get('type') || 'all';
-      const tagParam = params.get('tag') || 'all';
-      return {
-        type: validTypes.has(typeParam) ? typeParam : 'all',
-        tag: validTags.has(tagParam) ? tagParam : 'all',
-      };
+      const tags = filterParams
+        .flatMap((param) => params.getAll(param))
+        .map((value) => knownTags.get(linkKey(value)) ?? knownTags.get(renamedTags.get(linkKey(value)) ?? ''));
+      return new Set(tags.filter((tag) => tag !== undefined));
     }
 
-    let { type: activeType, tag: activeTag } = readParams();
-
-    function setActive(buttons: NodeListOf<HTMLButtonElement>, attr: string, value: string) {
-      buttons.forEach((btn) => {
-        const match = (btn.getAttribute(attr) || 'all') === value;
-        btn.classList.toggle('active', match);
-        btn.setAttribute('aria-pressed', match ? 'true' : 'false');
-      });
-    }
+    // A click selects one tag. Only a link can select several, and then a post needs all of them.
+    let selected = readTags();
 
     // Only touches the filter params, so campaign params and #anchors survive.
     function syncUrl() {
       const url = new URL(window.location.href);
-      for (const [key, value] of [['type', activeType], ['tag', activeTag]]) {
-        if (value === 'all') url.searchParams.delete(key);
-        else url.searchParams.set(key, value);
-      }
+      filterParams.forEach((param) => url.searchParams.delete(param));
+      selected.forEach((tag) => url.searchParams.append('tag', tag));
       window.history.replaceState(window.history.state, '', url);
     }
 
-    function filterItems() {
+    function applyFilters() {
+      buttons.forEach((btn) => {
+        const tag = btn.dataset.tag;
+        btn.setAttribute('aria-pressed', String(tag ? selected.has(tag) : selected.size === 0));
+      });
+
       let visible = 0;
       items.forEach((item) => {
-        const type = item.getAttribute('data-type');
-        const tags = item.getAttribute('data-tags') || '';
-        const typeMatch = activeType === 'all' || type === activeType;
-        const tagMatch = activeTag === 'all' || tags.split(',').includes(activeTag);
-        const show = typeMatch && tagMatch;
+        const tags: string[] = JSON.parse(item.dataset.tags || '[]');
+        const show = [...selected].every((tag) => tags.includes(tag));
         item.style.display = show ? '' : 'none';
         if (show) visible += 1;
       });
       if (emptyState) emptyState.hidden = visible > 0;
     }
 
-    function applyFilters() {
-      setActive(typeButtons, 'data-filter', activeType);
-      setActive(tagButtons, 'data-tag', activeTag);
-      filterItems();
-    }
-
-    typeButtons.forEach((btn) => {
+    buttons.forEach((btn) => {
       btn.addEventListener('click', () => {
-        activeType = btn.getAttribute('data-filter') || 'all';
-        applyFilters();
-        syncUrl();
-      });
-    });
-
-    tagButtons.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        activeTag = btn.getAttribute('data-tag') || 'all';
+        const tag = btn.dataset.tag;
+        if (!tag) selected.clear();
+        else if (!selected.delete(tag)) selected = new Set([tag]);
         applyFilters();
         syncUrl();
       });
     });
 
     window.addEventListener('popstate', () => {
-      ({ type: activeType, tag: activeTag } = readParams());
+      selected = readTags();
       applyFilters();
     });
 
@@ -187,27 +164,52 @@ const allTags = [...new Set(allContent.flatMap(c => c.data.tags))].sort();
   }
 
   .filter-btn {
-    font-family: var(--font-geist-sans);
-    font-size: var(--text-xs);
-    font-weight: 500;
     padding: var(--space-1) var(--space-3);
-    border: 1px solid var(--border-primary);
-    border-radius: var(--radius);
-    background: transparent;
-    color: var(--text-secondary);
     cursor: pointer;
-    transition: all var(--transition-fast);
+    transition: background-color var(--transition-fast), border-color var(--transition-fast);
+  }
+
+  .filter-all {
+    color: var(--text-secondary);
+    background-color: transparent;
+    border: 1px solid var(--border-primary);
   }
 
   .filter-btn:hover {
-    border-color: var(--border-hover);
+    background-color: color-mix(in srgb, currentColor 20%, transparent);
+    border-color: currentColor;
+  }
+
+  .filter-label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .filter-check {
+    display: none;
+  }
+
+  /* Selected: filled with the tag's own color, plus a check so it does not rely on color. */
+  .filter-btn[aria-pressed="true"] {
+    background-color: currentColor;
+    border-color: currentColor;
+  }
+
+  .filter-btn[aria-pressed="true"] .filter-label {
+    color: #000000;
+  }
+
+  .filter-btn[aria-pressed="true"] .filter-check {
+    display: block;
+  }
+
+  .filter-all[aria-pressed="true"] {
     color: var(--text-primary);
   }
 
-  .filter-btn.active {
-    background: var(--text-primary);
+  .filter-all[aria-pressed="true"] .filter-label {
     color: var(--bg-primary);
-    border-color: var(--text-primary);
   }
 
   .items {

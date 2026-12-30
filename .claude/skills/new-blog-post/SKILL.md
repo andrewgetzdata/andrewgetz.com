@@ -17,10 +17,8 @@ Create a new blog post titled "$ARGUMENTS".
 title: "$ARGUMENTS"
 description: "1–2 sentences for SEO and previews — what the reader gets."
 pubDate: YYYY-MM-DD
-tags: ["ai"]
+tags: ["writing", "ai"]
 featured: false
-type: "writing"
-category: "blog"
 view_source: ""
 draft: true
 ---
@@ -30,10 +28,8 @@ draft: true
    - `title` (string, required)
    - `description` (string, required)
    - `pubDate` (Date, required)
-   - `tags` (string[], default `[]`)
+   - `tags` (string[], default `[]`) — start with `"writing"`, then topics such as `"web development"`; lowercase with spaces (use the `new-project` skill for build writeups, which start with `"code"`)
    - `featured` (boolean, default `false`) — not used by any page right now; leave it `false`
-   - `type` (string) — `"writing"` for articles; `"code"` / `"work"` for build writeups (prefer `new-project` skill for those)
-   - `category` (string) — e.g. `"blog"` (shown as writing), `"web development"`
    - `view_source` (string) — GitHub URL if relevant; else `""`
    - `draft` (boolean, default `false`) — use `true` while iterating
 
@@ -46,10 +42,11 @@ draft: true
    - Voice: conversational but professional, avoid jargon
    - End with a conclusion or takeaway
 
-5. **Check tag consistency** — read existing posts in `src/content/posts/` and reuse tags where appropriate. Prefer a small set (e.g. `ai`, `craft`, plus one concrete tag when useful).
+5. **Check tag consistency** — read existing posts in `src/content/posts/` and reuse tags where appropriate. After `writing`, prefer a small set (e.g. `ai`, `craft`, plus one concrete tag when useful).
 
 6. **Places that may need updating**:
-   - New `type` / `tags` values auto-appear as filters on `src/pages/stuff-i-made.astro` (`/stuff-i-made`, nav label `stuff I made`)
+   - New `tags` values auto-appear as filters on `src/pages/stuff-i-made.astro` (`/stuff-i-made`, nav label `stuff I made`)
+   - A new tag shows as gray until it is given a color in `src/tag-colors.ts`
    - Home `/` is the doughnut intro; about content lives at `/who-i-am`
    - Live URL after publish: `https://andrewgetz.com/content/<slug>/`
 
