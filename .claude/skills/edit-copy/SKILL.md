@@ -25,7 +25,7 @@ Review and edit the content at `$ARGUMENTS` for quality, clarity, and consistenc
    - Use bold for key terms on first mention
    - Avoid buzzwords and excessive jargon
    - End sections with clear takeaways
-   - Lowercase headings match the site's aesthetic
+   - Article headings are sentence case in Geist Sans (for example `## The craft of clarity`). Page titles and menu labels stay lowercase pixel type
 
 4. **Structural review**:
    - Does the opening hook the reader?

@@ -21,7 +21,8 @@ npm run build           # Build for production
 npm run preview         # Preview production build
 
 # Content Management
-# Add new post: Create .md file in src/content/posts/
+# Add new post: Create .md file in src/content/posts/ with draft: true
+# Review the draft with .claude/skills/review-post before publishing
 # Update navigation: Edit src/nav.ts
 ```
 
@@ -124,11 +125,12 @@ All frontmatter properties should be present in every post in the same order. If
 ## Development Workflows
 
 ### Adding Content
-1. Create new file: `src/content/posts/post-slug.md`
+1. Create new file: `src/content/posts/post-slug.md` with `draft: true`. The posting skill is `.claude/skills/new-blog-post`. Project writeups use `.claude/skills/new-project`.
 2. Add all frontmatter fields in the standard order (see schema above)
 3. Write content in Markdown
-4. Build and preview: `npm run build && npm run preview`
-5. Commit on a new branch and open a PR into `main`; merging deploys the site
+4. Review the draft with `.claude/skills/review-post`. That skill reports problems in frontmatter, tags, description, the draft flag, typos, broken links, headings, and whether `npm run build` succeeds. It does not publish. Fix what it finds, then review again.
+5. Build and preview: `npm run build && npm run preview`
+6. When the draft is ready to go live, set `draft: false`, commit on a new branch, and open a PR into `main`; merging deploys the site
 
 ### Tags and Their Colors
 - Tags are the only labels on a post. Cards, post pages and the `/stuff-i-made` filters show them as written, in lowercase with spaces (`web development`)

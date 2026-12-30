@@ -91,11 +91,13 @@ Your content here...
 | `tags` | Start with `"writing"` for articles or `"code"` for project writeups, then add topics such as `"web development"`. Colors are set in `src/tag-colors.ts` |
 | `view_source` | GitHub URL if relevant; else `""` |
 | `featured` | Not used by any page right now; leave it `false` |
-| `draft` | `true` hides from listing pages while drafting |
+| `draft` | `true` hides the post from the listing, the post page, and the sitemap while drafting |
+
+Start a new post with `draft: true`. Review it with `.claude/skills/review-post` before publishing. That skill reports problems in frontmatter, tags, description, the draft flag, typos, broken links, headings, and whether `npm run build` succeeds. It does not publish. After review, set `draft: false` and open a pull request into `main`.
 
 Live URLs: `https://andrewgetz.com/content/<slug>/`. Listing page: `/stuff-i-made` (`stuff I made`). About content lives at `/who-i-am`.
 
-AI helpers: `.claude/skills/new-blog-post` and `.claude/skills/new-project` (both write to `posts/`).
+AI helpers: `.claude/skills/new-blog-post` writes a new article, `.claude/skills/new-project` writes a project entry, and `.claude/skills/review-post` reviews a draft before publish. All content lives in `posts/`.
 
 ## Design Philosophy
 
