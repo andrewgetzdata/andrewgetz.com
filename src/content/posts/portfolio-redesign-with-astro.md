@@ -8,6 +8,8 @@ view_source: "https://github.com/andrewgetzdata/andrewgetzdata.github.io"
 draft: false
 ---
 
+This post describes an earlier version of the site.
+
 A complete redesign and rebuild of my personal portfolio website, moving from Jekyll to Astro while implementing Vercel's Geist design principles for a clean, modern, and performant experience.
 
 ## Project Overview
