@@ -2,10 +2,8 @@
 title: "Portfolio Redesign with Astro"
 description: "Complete redesign and rebuild of my personal portfolio using modern tools and design principles."
 pubDate: 2026-02-10
-tags: ["design", "portfolio"]
+tags: ["code", "web development", "design", "portfolio"]
 featured: true
-type: "code"
-category: "web development"
 view_source: "https://github.com/andrewgetzdata/andrewgetzdata.github.io"
 draft: false
 ---

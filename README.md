@@ -39,7 +39,8 @@ src/
 │   ├── [moved].astro # Forwards old addresses (/about, /work, /resume, /connect)
 │   └── content/     # Detail pages at /content/<slug>/
 ├── nav.ts           # Page labels and addresses
-└── content.config.ts # Content collection loader and schema
+├── content.config.ts # Content collection loader and schema
+└── tag-colors.ts     # The color of every tag
 
 public/
 ├── CNAME              # Custom domain (andrewgetz.com)
@@ -76,10 +77,8 @@ All content lives in `src/content/posts/` with a unified schema. Create a new Ma
 title: "Your Post Title"
 description: "Brief description for SEO and previews"
 pubDate: 2026-01-01
-tags: ["craft"]
+tags: ["writing", "craft"]
 featured: false
-type: "writing"
-category: "blog"
 view_source: ""
 draft: false
 ---
@@ -89,8 +88,7 @@ Your content here...
 
 | Field | Notes |
 |-------|--------|
-| `type` | `"writing"` for articles; `"code"` / `"work"` for project writeups |
-| `category` | e.g. `"blog"` (shown as writing), `"web development"` |
+| `tags` | Start with `"writing"` for articles or `"code"` for project writeups, then add topics such as `"web development"`. Colors are set in `src/tag-colors.ts` |
 | `view_source` | GitHub URL if relevant; else `""` |
 | `featured` | Not used by any page right now; leave it `false` |
 | `draft` | `true` hides from listing pages while drafting |

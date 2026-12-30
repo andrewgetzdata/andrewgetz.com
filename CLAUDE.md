@@ -51,7 +51,8 @@ src/
 │   ├── [moved].astro            # Forwards old addresses (/about, /work, /resume, /connect)
 │   └── sitemap.xml.ts           # SEO sitemap generation
 ├── nav.ts                   # Page labels and addresses, shared by the menu and posts
-└── content.config.ts   # Content collection loader and schema
+├── content.config.ts   # Content collection loader and schema
+└── tag-colors.ts       # The color of every tag
 
 public/
 ├── CNAME               # Custom domain (andrewgetz.com)
@@ -71,10 +72,8 @@ All content lives in `src/content/posts/` with a unified schema:
   title: string           # Post/project title
   description: string     # Meta description
   pubDate: Date          # Publication date
-  tags: string[]         # Topic tags (used for filtering)
+  tags: string[]         # Kind of post first ("writing" or "code"), then topics
   featured: boolean      # Not used by any page right now; leave false
-  type: string           # Content type (e.g. "writing", "work")
-  category: string       # Category (e.g. "web development", "blog"; "blog" displays as writing)
   view_source: string    # Link to source code (optional, blank if none)
   draft: boolean         # Hide if true
 }
@@ -130,6 +129,12 @@ All frontmatter properties should be present in every post in the same order. If
 3. Write content in Markdown
 4. Build and preview: `npm run build && npm run preview`
 5. Commit on a new branch and open a PR into `main`; merging deploys the site
+
+### Tags and Their Colors
+- Tags are the only labels on a post. Cards, post pages and the `/stuff-i-made` filters show them as written, in lowercase with spaces (`web development`)
+- To change a color, edit the list at the top of `src/tag-colors.ts`. A tag that is not listed shows as gray and still gets a filter
+- `/stuff-i-made?tag=<tag>` is a shareable link. Older `?type=` and `?category=` links must keep working
+- If you rename a tag, add its old name to `renamedTags` in `src/pages/stuff-i-made.astro` so existing links keep working
 
 ### Updating Navigation
 - Edit page labels, addresses and order in `src/nav.ts`; edit the header markup in `src/layouts/BaseLayout.astro`

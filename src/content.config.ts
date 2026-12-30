@@ -8,10 +8,12 @@ const postsCollection = defineCollection({
     title: z.string(),
     description: z.string(),
     pubDate: z.coerce.date(),
-    tags: z.array(z.string()).default([]),
+    // One spelling per tag: "Design" and "design " both become "design".
+    tags: z
+      .array(z.string())
+      .default([])
+      .transform((tags) => [...new Set(tags.map((tag) => tag.trim().toLowerCase()).filter(Boolean))]),
     featured: z.boolean().default(false),
-    type: z.string().default(''),
-    category: z.string().default(''),
     view_source: z.string().default(''),
     draft: z.boolean().default(false),
   }),

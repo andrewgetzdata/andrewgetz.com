@@ -1,13 +1,13 @@
 ---
+import { tagClass } from '../tag-colors';
+
 interface Props {
   href: string;
   title: string;
   description: string;
   date: Date;
-  type?: string;
-  category?: string;
   tags?: string[];
-  /** When set, emit data-type / data-tags for client-side filters on /stuff-i-made */
+  /** When set, emit data-tags for client-side filters on /stuff-i-made */
   filterable?: boolean;
 }
 
@@ -16,8 +16,6 @@ const {
   title,
   description,
   date,
-  type = "",
-  category = "",
   tags = [],
   filterable = false,
 } = Astro.props;
@@ -29,44 +27,17 @@ function formatDate(d: Date): string {
   });
 }
 
-function categoryLabel(value: string): string {
-  return value === "blog" ? "writing" : value.replace("-", " ");
-}
-
-const categoryText = category ? categoryLabel(category) : "";
-
-const dataAttrs = filterable
-  ? {
-      "data-type": type,
-      "data-tags": tags.join(","),
-    }
-  : {};
+const dataAttrs = filterable ? { "data-tags": JSON.stringify(tags) } : {};
 ---
 
 <a href={href} class="item" {...dataAttrs}>
-  <div class="item-top">
-    <h3 class="item-title">{title}</h3>
-    <div class="item-badges">
-      {
-        type && (
-          <span class="badge badge-gray-subtle">{type}</span>
-        )
-      }
-      {
-        categoryText && categoryText !== type && (
-          <span class="badge badge-teal-subtle">
-            {categoryText}
-          </span>
-        )
-      }
-    </div>
-  </div>
+  <h3 class="item-title">{title}</h3>
   <p class="item-desc">{description}</p>
   <div class="item-bottom">
     <div class="item-tags">
       {
-        tags.slice(0, 3).map((tag) => (
-          <span class="badge badge-amber-subtle">{tag}</span>
+        tags.map((tag) => (
+          <span class={tagClass(tag)}>{tag}</span>
         ))
       }
     </div>
@@ -90,16 +61,8 @@ const dataAttrs = filterable
     text-decoration: none;
   }
 
-  .item-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: var(--space-4);
-    margin-bottom: var(--space-2);
-  }
-
   .item-title {
-    margin: 0;
+    margin: 0 0 var(--space-2);
     font-family: var(--font-pixel-square);
     font-size: var(--text-base);
     font-weight: 500;
@@ -109,13 +72,6 @@ const dataAttrs = filterable
     line-height: var(--leading-tight);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-  }
-
-  .item-badges {
-    display: flex;
-    gap: var(--space-1);
-    flex-shrink: 0;
-    flex-wrap: wrap;
   }
 
   .item-desc {
@@ -128,33 +84,24 @@ const dataAttrs = filterable
   .item-bottom {
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-end;
     gap: var(--space-4);
-    flex-wrap: wrap;
   }
 
   .item-tags {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-1);
+    min-width: 0;
   }
 
   .item-date {
+    flex-shrink: 0;
+    /* Same height as a bubble, so the date lines up with the last row of them. */
+    padding: calc(0.125rem + 1px) 0;
     font-size: var(--text-xs);
+    line-height: 1.5;
     color: var(--text-tertiary);
     white-space: nowrap;
-  }
-
-  @media (max-width: 768px) {
-    .item-top {
-      flex-direction: column;
-      gap: var(--space-2);
-    }
-
-    .item-bottom {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: var(--space-2);
-    }
   }
 </style>

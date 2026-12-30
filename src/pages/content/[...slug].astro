@@ -3,6 +3,7 @@
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import type { GetStaticPaths } from 'astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { tagClass } from '../../tag-colors';
 import { postsPage } from '../../nav';
 
 export const getStaticPaths: GetStaticPaths = async () => {
@@ -27,10 +28,6 @@ function formatDate(date: Date): string {
   const d = String(date.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
 }
-
-function categoryLabel(category: string): string {
-  return category === 'blog' ? 'writing' : category.replace('-', ' ');
-}
 ---
 
 <BaseLayout
@@ -50,18 +47,6 @@ function categoryLabel(category: string): string {
           <time datetime={post.data.pubDate.toISOString()}>
             {formatDate(post.data.pubDate)}
           </time>
-          {post.data.type && (
-            <>
-              <span class="meta-sep">|</span>
-              <span class="badge badge-gray-subtle">{post.data.type}</span>
-            </>
-          )}
-          {post.data.category && categoryLabel(post.data.category) !== post.data.type && (
-            <>
-              <span class="meta-sep">|</span>
-              <span class="badge badge-teal-subtle">{categoryLabel(post.data.category)}</span>
-            </>
-          )}
           {post.data.view_source && (
             <>
               <span class="meta-sep">|</span>
@@ -73,7 +58,7 @@ function categoryLabel(category: string): string {
         {post.data.tags.length > 0 && (
           <div class="post-tags">
             {post.data.tags.map((tag: string) => (
-              <span class="badge badge-amber-subtle">{tag}</span>
+              <span class={tagClass(tag)}>{tag}</span>
             ))}
           </div>
         )}

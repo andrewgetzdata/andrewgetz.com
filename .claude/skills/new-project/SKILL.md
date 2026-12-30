@@ -6,7 +6,7 @@ argument-hint: [project-title]
 
 Create a new project / work entry titled "$ARGUMENTS".
 
-All content uses the unified `posts` collection — there is no separate `projects` collection. Project writeups are posts with `type: "code"` (or `"work"`).
+All content uses the unified `posts` collection — there is no separate `projects` collection. Project writeups are posts tagged `code`.
 
 ## Steps
 
@@ -19,10 +19,8 @@ All content uses the unified `posts` collection — there is no separate `projec
 title: "$ARGUMENTS"
 description: "Brief 1–2 sentence description of the project."
 pubDate: YYYY-MM-DD
-tags: ["portfolio"]
+tags: ["code", "web development", "portfolio"]
 featured: false
-type: "code"
-category: "web development"
 view_source: ""
 draft: true
 ---
@@ -32,10 +30,8 @@ draft: true
    - `title` (string, required)
    - `description` (string, required)
    - `pubDate` (Date, required) — publication / ship date for the writeup
-   - `tags` (string[], default `[]`) — reuse from existing posts where possible
+   - `tags` (string[], default `[]`) — start with `"code"`, then topics such as `"web development"`; lowercase with spaces, reused from existing posts where possible
    - `featured` (boolean, default `false`) — not used by any page right now; leave it `false`
-   - `type` (string) — `"code"` for build/case-study writeups; `"work"` is also fine when that fits better
-   - `category` (string) — e.g. `"web development"`
    - `view_source` (string) — GitHub / source URL if relevant; else `""`
    - `draft` (boolean, default `false`) — use `true` while iterating
 
@@ -48,10 +44,11 @@ draft: true
    - **Lessons Learned** — takeaways
    - Include code snippets and links where relevant
 
-5. **Check tag consistency** — read existing posts in `src/content/posts/` (especially `type: "code"`) and reuse tags.
+5. **Check tag consistency** — read existing posts in `src/content/posts/` (especially those tagged `code`) and reuse tags.
 
 6. **Places that may need updating**:
-   - Listing/filters on `src/pages/stuff-i-made.astro` (`/stuff-i-made`, nav label `stuff I made`) auto-discover `type` and `tags`
+   - Listing/filters on `src/pages/stuff-i-made.astro` (`/stuff-i-made`, nav label `stuff I made`) auto-discover `tags`
+   - A new tag shows as gray until it is given a color in `src/tag-colors.ts`
    - Detail pages are at `/content/<slug>/` via `src/pages/content/[...slug].astro`
    - Home `/` is the doughnut intro; about content lives at `/who-i-am`
    - Live URL: `https://andrewgetz.com/content/<slug>/`

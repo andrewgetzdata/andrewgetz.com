@@ -2,10 +2,8 @@
 title: "Welcome to My New Portfolio Site"
 description: "Introducing my redesigned portfolio built with Astro and following Geist design principles."
 pubDate: 2026-02-11
-tags: ["portfolio"]
+tags: ["writing", "web development", "portfolio"]
 featured: true
-type: "writing"
-category: "web development"
 view_source: ""
 draft: false
 ---
