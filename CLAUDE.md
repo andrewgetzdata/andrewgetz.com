@@ -22,7 +22,7 @@ npm run preview         # Preview production build
 
 # Content Management
 # Add new post: Create .md file in src/content/posts/
-# Update navigation: Edit src/layouts/BaseLayout.astro
+# Update navigation: Edit src/nav.ts
 ```
 
 ## Site Architecture
@@ -50,6 +50,7 @@ src/
 │   ├── content/[...slug].astro  # Dynamic content detail pages
 │   ├── [moved].astro            # Forwards old addresses (/about, /work, /resume, /connect)
 │   └── sitemap.xml.ts           # SEO sitemap generation
+├── nav.ts                   # Page labels and addresses, shared by the menu and posts
 ├── content.config.ts   # Content collection loader and schema
 └── tag-colors.ts       # The color of every tag
 
@@ -136,7 +137,7 @@ All frontmatter properties should be present in every post in the same order. If
 - If you rename a tag, add its old name to `renamedTags` in `src/pages/stuff-i-made.astro` so existing links keep working
 
 ### Updating Navigation
-- Edit `src/layouts/BaseLayout.astro`
+- Edit page labels, addresses and order in `src/nav.ts`; edit the header markup in `src/layouts/BaseLayout.astro`
 - At every width the header shows the name (links to `/`), the current page's label below it, and an icon-only menu button. The label comes from `navLinks`; pages outside the nav show the name alone. The menu holds the page links and the theme switcher
 - Current labels, set in `navLinks`, in order: `what I do` (`/`), `who I am` (`/who-i-am`), `stuff I made` (`/stuff-i-made`), `jobs I had` (`/jobs-i-had`), `how I connect` (`/how-i-connect`)
 - Ensure accessibility attributes are maintained

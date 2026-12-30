@@ -4,18 +4,22 @@ import { getCollection, render, type CollectionEntry } from 'astro:content';
 import type { GetStaticPaths } from 'astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { tagClass } from '../../tag-colors';
+import { postsPage } from '../../nav';
 
 export const getStaticPaths: GetStaticPaths = async () => {
   const posts = await getCollection('posts', ({ data }) => !data.draft);
-  return posts.map((post) => ({
+  // Newest first, like the listing page. The id settles posts that share a date.
+  posts.sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime() || (a.id < b.id ? -1 : 1));
+  return posts.map((post, i) => ({
     params: { slug: post.id },
-    props: post,
+    props: { post, previous: posts[i + 1], next: posts[i - 1] },
   }));
 };
 
-type Props = CollectionEntry<'posts'>;
+type Post = CollectionEntry<'posts'>;
+type Props = { post: Post; previous?: Post; next?: Post };
 
-const post = Astro.props;
+const { post, previous, next } = Astro.props;
 const { Content } = await render(post);
 
 function formatDate(date: Date): string {
@@ -67,9 +71,23 @@ function formatDate(date: Date): string {
         <Content />
       </div>
 
-      <p class="post-back">
-        <a href="/stuff-i-made">← stuff I made</a>
-      </p>
+      <nav class="post-nav" aria-label="More posts">
+        {previous && (
+          <a href={`/content/${previous.id}/`} rel="prev" class="post-nav-link post-nav-previous" aria-label={`Previous post: ${previous.data.title}`}>
+            <span class="post-nav-direction">Previous</span>
+            <svg class="post-nav-chevron" width="20" height="20" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M5.15 8.7a1 1 0 0 1 0-1.4l5.35-5.36L11.56 3l-5 5 5 5-1.06 1.06z"/></svg>
+            <span class="post-nav-title">{previous.data.title}</span>
+          </a>
+        )}
+        {next && (
+          <a href={`/content/${next.id}/`} rel="next" class="post-nav-link post-nav-next" aria-label={`Next post: ${next.data.title}`}>
+            <span class="post-nav-direction">Next</span>
+            <svg class="post-nav-chevron" width="20" height="20" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M10.85 7.3a1 1 0 0 1 0 1.4L5.5 14.07 4.44 13l5-5-5-5L5.5 1.94z"/></svg>
+            <span class="post-nav-title">{next.data.title}</span>
+          </a>
+        )}
+        <a href={postsPage.href} class="post-nav-all">{postsPage.label}</a>
+      </nav>
     </div>
   </article>
 </BaseLayout>
@@ -259,21 +277,87 @@ function formatDate(date: Date): string {
     text-align: center;
   }
 
-  .post-back {
-    margin-top: var(--space-10);
-    margin-bottom: 0;
+  /* Geist pagination, except that long titles wrap to three lines instead of being cut at one. */
+  .post-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4) var(--space-2);
+    /* Lines the chevrons up with the edges of the text above. */
+    margin: var(--space-12) -8px 0;
   }
 
-  .post-back a {
-    font-family: var(--font-geist-mono);
-    font-size: var(--text-sm);
+  .post-nav a {
     color: var(--text-secondary);
+    border-radius: var(--radius);
     text-decoration: none;
   }
 
-  .post-back a:hover {
+  .post-nav a:focus-visible {
+    outline: 2px solid var(--accent-secondary);
+    outline-offset: 2px;
+  }
+
+  .post-nav-link {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-width: 100%;
+    padding: 4px 8px 4px 28px;
+  }
+
+  .post-nav-previous {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  .post-nav-next {
+    grid-column: 2;
+    justify-self: end;
+    padding: 4px 28px 4px 8px;
+    text-align: right;
+  }
+
+  .post-nav-direction {
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+  }
+
+  .post-nav-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    overflow-wrap: anywhere;
     color: var(--text-primary);
-    text-decoration: underline;
+    font-weight: 500;
+    line-height: 1.5rem;
+  }
+
+  /* Level with the first line of the title. */
+  .post-nav-chevron {
+    position: absolute;
+    top: calc(1.125rem + 8px);
+    left: 2px;
+  }
+
+  .post-nav-next .post-nav-chevron {
+    right: 2px;
+    left: auto;
+  }
+
+  .post-nav-all {
+    grid-column: 1 / -1;
+    justify-self: center;
+    padding: 12px;
+    font-size: var(--text-sm);
+    line-height: 1.25rem;
+  }
+
+  @media (hover: hover) {
+    .post-nav a:hover {
+      color: var(--text-primary);
+    }
   }
 
   .post-body :global(blockquote) {

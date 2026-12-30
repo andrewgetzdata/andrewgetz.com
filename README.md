@@ -38,6 +38,7 @@ src/
 │   ├── how-i-connect.astro # ASCII cube and contact links at /how-i-connect
 │   ├── [moved].astro # Forwards old addresses (/about, /work, /resume, /connect)
 │   └── content/     # Detail pages at /content/<slug>/
+├── nav.ts           # Page labels and addresses
 ├── content.config.ts # Content collection loader and schema
 └── tag-colors.ts     # The color of every tag
 
@@ -49,7 +50,7 @@ public/
 └── robots.txt         # SEO configuration
 ```
 
-Nav: at every width the header shows the name, which links to `/`, with the current page's label below it, and an icon-only menu button. Posts under `/content` show `stuff I made` as a link to that page, and pages outside the nav show the name alone. The menu holds the theme switcher and five links, in this order: `what I do` (`/`), `who I am` (`/who-i-am`), `stuff I made` (`/stuff-i-made`), `jobs I had` (`/jobs-i-had`), and `how I connect` (`/how-i-connect`).
+Nav: at every width the header shows the name, which links to `/`, with the current page's label below it, and an icon-only menu button. Posts under `/content` show `stuff I made` as a link to that page, and pages outside the nav show the name alone. Each post ends with links to the previous (older) and next (newer) post by `pubDate`, plus a link to `stuff I made`. The menu holds the theme switcher and five links, in this order: `what I do` (`/`), `who I am` (`/who-i-am`), `stuff I made` (`/stuff-i-made`), `jobs I had` (`/jobs-i-had`), and `how I connect` (`/how-i-connect`).
 
 ## Quick Start
 

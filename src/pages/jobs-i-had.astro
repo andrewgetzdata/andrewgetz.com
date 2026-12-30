@@ -27,12 +27,48 @@ import SocialLinks from "../components/SocialLinks.astro";
                     <summary class="collapse-summary">
                         <div class="collapse-title-row">
                             <h3>
+                                Analytics Engineering <span class="title-sep"
+                                    >|</span
+                                > Anduril Industries
+                            </h3>
+                            <span class="experience-period"
+                                >Sep 2026 - Present</span
+                            >
+                        </div>
+                        <svg
+                            class="collapse-chevron"
+                            width="16"
+                            height="16"
+                            viewBox="0 0 16 16"
+                            fill="none"
+                            ><path
+                                d="M4 6L8 10L12 6"
+                                stroke="currentColor"
+                                stroke-width="1.5"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"></path></svg
+                        >
+                    </summary>
+                    <div class="collapse-content">
+                        <p class="experience-summary">
+                            Working on ArsenalOS. Closing the critical speed gap
+                            with the battlefield's "Kill Chain" of turning data
+                            into action, aligning manufacturing capability with
+                            the rapid pace of combat.
+                        </p>
+                    </div>
+                </details>
+
+                <details class="collapse-item">
+                    <summary class="collapse-summary">
+                        <div class="collapse-title-row">
+                            <h3>
                                 Lead Analytics Engineer <span class="title-sep"
                                     >|</span
                                 > Fountain
                             </h3>
                             <span class="experience-period"
-                                >Dec 2024 - Present</span
+                                >Dec 2024 - Aug 2026</span
                             >
                         </div>
                         <svg
@@ -620,6 +656,12 @@ import SocialLinks from "../components/SocialLinks.astro";
 
     .collapse-content {
         padding: 0 0 var(--space-4) 0;
+    }
+
+    .collapse-content .experience-summary {
+        margin: 0;
+        font-size: var(--text-sm);
+        line-height: var(--leading-normal);
     }
 
     .experience-details {

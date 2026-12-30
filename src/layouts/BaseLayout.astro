@@ -57,22 +57,22 @@ const structuredData = {
 // Import components
 import ThemeToggle from '../components/ThemeToggle.astro';
 import Analytics from '../components/Analytics.astro';
+import { navLinks, postsPage } from '../nav';
 
 // Determine active page for nav highlighting
 const currentPath = Astro.url.pathname;
-const navLinks = [
-  { href: '/', label: 'what I do', active: currentPath === '/' },
-  { href: '/who-i-am', label: 'who I am', active: currentPath.startsWith('/who-i-am') },
-  { href: '/stuff-i-made', label: 'stuff I made', active: currentPath.startsWith('/stuff-i-made') || currentPath.startsWith('/content') },
-  { href: '/jobs-i-had', label: 'jobs I had', active: currentPath.startsWith('/jobs-i-had') },
-  { href: '/how-i-connect', label: 'how I connect', active: currentPath.startsWith('/how-i-connect') },
-].map((link) => ({
+const links = navLinks.map((link) => ({
+  ...link,
+  active: link.href === '/'
+    ? currentPath === '/'
+    : currentPath.startsWith(link.href) || (link === postsPage && currentPath.startsWith('/content')),
+})).map((link) => ({
   ...link,
   // A post under /content marks its section, not the page itself.
   current: (currentPath.replace(/\/$/, '') || '/') === link.href ? ('page' as const) : link.active ? ('true' as const) : undefined,
 }));
 // The header's second line. Pages outside the nav, such as a 404, show the name alone.
-const section = navLinks.find((link) => link.active);
+const section = links.find((link) => link.active);
 ---
 
 <!DOCTYPE html>
@@ -170,7 +170,7 @@ const section = navLinks.find((link) => link.active);
 
         <div class="nav-panel" id="site-nav">
           <ul class="nav-links">
-            {navLinks.map(({ href, label, current }) => (
+            {links.map(({ href, label, current }) => (
               <li>
                 <a href={href} class="nav-link" aria-current={current}>
                   {current && <svg class="nav-check" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M15.56 4 6.24 13.32a1.75 1.75 0 0 1-2.48 0L.44 10 1.5 8.94l3.32 3.32c.1.1.26.1.36 0L14.5 2.94z"/></svg>}
