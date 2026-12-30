@@ -8,6 +8,5 @@ Sitemap: https://andrewgetz.com/sitemap.xml
 Crawl-delay: 1
 
 # Disallow common non-content paths
-Disallow: /api/
 Disallow: /_astro/
 Disallow: /*.json$

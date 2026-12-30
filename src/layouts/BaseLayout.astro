@@ -56,7 +56,6 @@ const structuredData = {
 
 // Import components
 import ThemeToggle from '../components/ThemeToggle.astro';
-import Analytics from '../components/Analytics.astro';
 import { navLinks, postsPage } from '../nav';
 
 // Determine active page for nav highlighting
@@ -121,9 +120,6 @@ const section = links.find((link) => link.active);
 
   <!-- Structured Data -->
   <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
-
-  <!-- Analytics -->
-  <Analytics />
 
   <!-- Preload Critical Resources -->
   <link rel="preload" href="/fonts/geist-sans/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />

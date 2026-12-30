@@ -34,7 +34,6 @@ src/
 ├── components/          # Reusable UI components
 │   ├── ThemeToggle.astro    # Dark/light mode toggle
 │   ├── SocialLinks.astro    # Social media links
-│   ├── Analytics.astro      # Privacy-focused analytics
 │   ├── AsciiPlot.astro      # Rotating ASCII doughnut (/) or cube (/how-i-connect)
 │   ├── AsciiIntro.astro     # ASCII shape with a short intro below it (/ and /how-i-connect)
 │   └── ContentCard.astro    # Post card on /stuff-i-made
@@ -97,7 +96,7 @@ All frontmatter properties should be present in every post in the same order. If
 - **Monospace Font**: Geist Mono (code and technical content)
 - **Display Font**: Geist Pixel (headings and brand)
 - **Font Loading**: Self-hosted. The files are committed in `public/fonts/` and nothing is imported from an npm package at build time. Geist Sans is the variable file (all weights); Geist Mono is Regular (400) only, so add a file and `@font-face` rule before using another mono weight
-- **Scale**: Systematic type scale from `--text-xs` to `--text-6xl`
+- **Scale**: Systematic type scale from `--text-xs` to `--text-4xl`
 
 ### Color System
 ```css
@@ -110,7 +109,6 @@ All frontmatter properties should be present in every post in the same order. If
 --text-secondary: #a1a1a1    /* Secondary text */
 --text-tertiary: #737373     /* Muted text */
 
---accent-primary: #ffffff    /* Primary accent */
 --accent-secondary: #0070f3  /* Links and highlights */
 
 /* Light theme (toggle available) */
@@ -119,7 +117,7 @@ All frontmatter properties should be present in every post in the same order. If
 
 ### Spacing System
 - **Base Unit**: `1rem = 16px`
-- **Scale**: `--space-1` (0.25rem) to `--space-32` (8rem)
+- **Scale**: `--space-1` (0.25rem) to `--space-12` (3rem)
 - **Consistent Application**: All margins, padding, gaps use space tokens
 
 ## Development Workflows

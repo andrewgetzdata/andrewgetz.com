@@ -10,7 +10,6 @@
   --bg-secondary: #0a0a0a;
   --bg-tertiary: #161616;
   --bg-hover: #1a1a1a;
-  --bg-accent: #111111;
 
   /* Text Colors - High Contrast for Accessibility */
   --text-primary: #ffffff;
@@ -19,11 +18,7 @@
   --text-inverse: #000000;
 
   /* Accent Colors */
-  --accent-primary: #ffffff;
   --accent-secondary: #0070f3;
-  --accent-success: #00d000;
-  --accent-warning: #f5a623;
-  --accent-error: #e00;
 
   /* Borders */
   --border-primary: #333333;
@@ -49,10 +44,6 @@
   --space-8: 2rem;
   --space-10: 2.5rem;
   --space-12: 3rem;
-  --space-16: 4rem;
-  --space-20: 5rem;
-  --space-24: 6rem;
-  --space-32: 8rem;
 
   /* Typography Scale */
   --text-xs: 0.75rem;
@@ -63,35 +54,23 @@
   --text-2xl: 1.5rem;
   --text-3xl: 1.875rem;
   --text-4xl: 2.25rem;
-  --text-5xl: 3rem;
-  --text-6xl: 3.75rem;
 
   /* Line Heights */
   --leading-tight: 1.25;
-  --leading-snug: 1.375;
   --leading-normal: 1.5;
   --leading-relaxed: 1.625;
-  --leading-loose: 2;
 
   /* Border Radius */
   --radius-sm: 0.25rem;
   --radius: 0.375rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 1rem;
 
   /* Shadows */
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
   --shadow-border: 0 0 0 1px var(--separator), 0 0 0 1px var(--bg-primary);
   --shadow-menu: 0 0 0 1px var(--separator), 0 1px 1px rgba(0, 0, 0, 0.02), 0 4px 8px -4px rgba(0, 0, 0, 0.04), 0 16px 24px -8px rgba(0, 0, 0, 0.06), 0 0 0 1px var(--bg-primary);
 
   /* Transitions */
   --transition-fast: 150ms ease;
   --transition: 200ms ease;
-  --transition-slow: 300ms ease;
 }
 
 /* Light Theme Override (for theme toggle) */
@@ -102,7 +81,6 @@
   --bg-secondary: #fafafa;
   --bg-tertiary: #f5f5f5;
   --bg-hover: #f0f0f0;
-  --bg-accent: #f9f9f9;
 
   --text-primary: #000000;
   --text-secondary: #666666;
@@ -215,15 +193,6 @@ h6 {
   margin-bottom: var(--space-2);
 }
 
-/* Pixel Typography Variants */
-.pixel-grid {
-  font-family: var(--font-pixel-grid);
-}
-
-.pixel-circle {
-  font-family: var(--font-pixel-circle);
-}
-
 /* Body text uses Geist Sans */
 p {
   margin: 0 0 var(--space-4) 0;
@@ -304,15 +273,6 @@ button:hover {
 button:focus-visible {
   outline: 2px solid var(--accent-secondary);
   outline-offset: 2px;
-}
-
-/* Utilities for Generous Whitespace (Swiss Design) */
-.stack > * + * {
-  margin-top: var(--space-4);
-}
-
-.stack-large > * + * {
-  margin-top: var(--space-8);
 }
 
 /* Badges - Geist-style pill badges */
