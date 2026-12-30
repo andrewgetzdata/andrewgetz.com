@@ -1,14 +1,25 @@
 ---
 // Missing-page screen. GitHub Pages serves 404.html for unknown addresses.
 import BaseLayout from "../layouts/BaseLayout.astro";
+
+// Block letters in the same box-drawing style as a terminal splash logo.
+const mark = `██╗  ██╗  ██████╗  ██╗  ██╗
+██║  ██║ ██╔═══██╗ ██║  ██║
+███████║ ██║   ██║ ███████║
+╚════██║ ██║   ██║ ╚════██║
+     ██║ ╚██████╔╝      ██║
+     ╚═╝  ╚═════╝       ╚═╝`;
 ---
 
 <BaseLayout
     title="page not found | Andrew Getz"
     description="I could not find this page on my site."
 >
-    <div class="page-container">
-        <section class="section">
+    <div class="missing">
+        <figure class="missing-mark" aria-hidden="true">
+            <pre>{mark}</pre>
+        </figure>
+        <section class="missing-note">
             <h1>I could not find this page</h1>
             <p>This address is not on my site.</p>
             <p><a href="/">Back to the home page</a></p>
@@ -17,27 +28,67 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 </BaseLayout>
 
 <style>
-    .page-container {
+    .missing {
+        width: 100%;
         max-width: 48rem;
         margin: 0 auto;
-        padding: 0 var(--space-6) var(--space-8);
+        padding: var(--space-2) var(--space-6) var(--space-10);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--space-6);
+        min-width: 0;
     }
 
-    .section {
-        padding: var(--space-6) 0;
+    .missing-mark {
+        margin: 0;
+        max-width: 100%;
+        overflow: hidden;
     }
 
-    .section p:last-child {
+    .missing-mark pre {
+        margin: 0;
+        padding: 0;
+        background: none;
+        border-radius: 0;
+        overflow: visible;
+        font-family: var(--font-geist-mono);
+        font-size: clamp(0.85rem, 3.6vw, 1.35rem);
+        line-height: 1;
+        color: var(--text-primary);
+        white-space: pre;
+        text-align: left;
+        user-select: none;
+        /* A second offset copy gives the block letters a little depth. */
+        text-shadow: 0.08em 0.08em 0 var(--text-tertiary);
+    }
+
+    .missing-note {
+        max-width: 36rem;
+        text-align: center;
+    }
+
+    .missing-note h1 {
+        font-size: var(--text-3xl);
+        margin-bottom: var(--space-5);
+    }
+
+    .missing-note p {
+        margin: 0 0 var(--space-4);
+    }
+
+    .missing-note p:last-child {
         margin-bottom: 0;
     }
 
     @media (max-width: 768px) {
-        .page-container {
-            padding: var(--space-6) var(--space-4);
+        .missing {
+            padding: var(--space-2) var(--space-4) var(--space-8);
+            gap: var(--space-5);
         }
 
-        .section {
-            padding: var(--space-4) 0;
+        .missing-note p {
+            font-size: var(--text-sm);
         }
     }
 </style>
