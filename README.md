@@ -20,7 +20,6 @@ Personal portfolio and writing site at [andrewgetz.com](https://andrewgetz.com),
 - **Typography**: Geist Sans, Geist Mono, Geist Pixel
 - **Content**: Markdown + frontmatter, Astro Content Collections
 - **Deployment**: GitHub Pages via GitHub Actions
-- **Analytics**: Optional (Vercel, Plausible, or Google); off by default
 
 ## Project Structure
 
@@ -125,10 +124,6 @@ Open a PR into `main`. Merging it runs GitHub Actions (`.github/workflows/deploy
 ## Documentation
 
 For maintaining and extending this site, see [CLAUDE.md](./CLAUDE.md).
-
-## License
-
-This project is open source and available under the [MIT License](LICENSE).
 
 ## Connect
 
