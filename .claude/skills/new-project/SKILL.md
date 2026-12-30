@@ -33,7 +33,7 @@ draft: true
    - `description` (string, required)
    - `pubDate` (Date, required) — publication / ship date for the writeup
    - `tags` (string[], default `[]`) — reuse from existing posts where possible
-   - `featured` (boolean, default `false`) — featured strip on `/about`, which shows only the 3 newest featured posts; keep selective
+   - `featured` (boolean, default `false`) — not used by any page right now; leave it `false`
    - `type` (string) — `"code"` for build/case-study writeups; `"work"` is also fine when that fits better
    - `category` (string) — e.g. `"web development"`
    - `view_source` (string) — GitHub / source URL if relevant; else `""`
@@ -51,7 +51,6 @@ draft: true
 5. **Check tag consistency** — read existing posts in `src/content/posts/` (especially `type: "code"`) and reuse tags.
 
 6. **Places that may need updating**:
-   - If `featured: true`, verify it shows on `/about` (`src/pages/about.astro`)
    - Listing/filters on `src/pages/work.astro` (`/work`, nav label `stuff I made`) auto-discover `type` and `tags`
    - Detail pages are at `/content/<slug>/` via `src/pages/content/[...slug].astro`
    - Home `/` is the doughnut intro; about content lives at `/about`

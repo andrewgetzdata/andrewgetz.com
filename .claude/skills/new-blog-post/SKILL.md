@@ -31,7 +31,7 @@ draft: true
    - `description` (string, required)
    - `pubDate` (Date, required)
    - `tags` (string[], default `[]`)
-   - `featured` (boolean, default `false`) — featured strip on `/about`, which shows only the 3 newest featured posts; keep selective
+   - `featured` (boolean, default `false`) — not used by any page right now; leave it `false`
    - `type` (string) — `"writing"` for articles; `"code"` / `"work"` for build writeups (prefer `new-project` skill for those)
    - `category` (string) — e.g. `"blog"` (shown as writing), `"web development"`
    - `view_source` (string) — GitHub URL if relevant; else `""`
@@ -49,7 +49,6 @@ draft: true
 5. **Check tag consistency** — read existing posts in `src/content/posts/` and reuse tags where appropriate. Prefer a small set (e.g. `ai`, `craft`, plus one concrete tag when useful).
 
 6. **Places that may need updating**:
-   - If `featured: true`, verify it appears on `/about` (`src/pages/about.astro`)
    - New `type` / `tags` values auto-appear as filters on `src/pages/work.astro` (`/work`, nav label `stuff I made`)
    - Home `/` is the doughnut intro; about content lives at `/about`
    - Live URL after publish: `https://andrewgetz.com/content/<slug>/`

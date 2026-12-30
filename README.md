@@ -32,7 +32,7 @@ src/
 ├── layouts/         # Page layout templates
 ├── pages/           # File-based routing
 │   ├── index.astro  # Doughnut home at /
-│   ├── about.astro  # About content and featured strip at /about
+│   ├── about.astro  # About content at /about
 │   ├── work.astro   # Listing at /work
 │   ├── resume.astro # Resume at /resume
 │   ├── connect.astro # ASCII cube and contact links at /connect
@@ -90,7 +90,7 @@ Your content here...
 | `type` | `"writing"` for articles; `"code"` / `"work"` for project writeups |
 | `category` | e.g. `"blog"` (shown as writing), `"web development"` |
 | `view_source` | GitHub URL if relevant; else `""` |
-| `featured` | `true` puts it in the featured strip at `/about`, which shows the 3 newest featured posts |
+| `featured` | Not used by any page right now; leave it `false` |
 | `draft` | `true` hides from listing pages while drafting |
 
 Live URLs: `https://andrewgetz.com/content/<slug>/`. Listing page: `/work` (`stuff I made`). About content lives at `/about`.

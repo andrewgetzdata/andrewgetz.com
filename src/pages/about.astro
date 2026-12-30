@@ -1,21 +1,6 @@
 ---
 // About page - former homepage content
-import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import SocialLinks from "../components/SocialLinks.astro";
-import ContentCard from "../components/ContentCard.astro";
-
-// Policy: /about featured strip caps at 3 (newest first). Prefer featured: false on new posts.
-const FEATURED_CAP = 3;
-const allContent = (await getCollection("posts"))
-    .filter((p) => !p.data.draft && p.data.featured)
-    .map((p) => ({
-        ...p,
-        date: p.data.pubDate,
-        href: `/content/${p.id}/`,
-    }))
-    .sort((a, b) => b.date.getTime() - a.date.getTime())
-    .slice(0, FEATURED_CAP);
 ---
 
 <BaseLayout
@@ -42,39 +27,6 @@ const allContent = (await getCollection("posts"))
                 pipelines, and experimenting with new ways to make complex
                 information more accessible. More details coming soon.
             </p>
-        </section>
-
-        <div class="divider" aria-hidden="true"></div>
-
-        <section class="section" id="featured">
-            <h2>Featured</h2>
-            <div class="items">
-                {
-                    allContent.map((item) => (
-                        <ContentCard
-                            href={item.href}
-                            title={item.data.title}
-                            description={item.data.description}
-                            date={item.date}
-                            type={item.data.type}
-                            category={item.data.category}
-                            tags={item.data.tags}
-                        />
-                    ))
-                }
-            </div>
-            <a href="/work" class="view-all">View all writing &rarr;</a>
-        </section>
-
-        <div class="divider" aria-hidden="true"></div>
-
-        <section class="section" id="contact">
-            <h2>Get In Touch</h2>
-            <p>
-                Want to work together or just say hi? The fastest way to reach
-                me is a DM.
-            </p>
-            <SocialLinks layout="horizontal" showLabels={true} size="md" />
         </section>
     </div>
 </BaseLayout>
@@ -110,27 +62,6 @@ const allContent = (await getCollection("posts"))
         font-family: var(--font-geist-mono);
         font-size: var(--text-xs);
         color: var(--text-tertiary);
-    }
-
-    .items {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-6);
-        margin-top: var(--space-6);
-    }
-
-    .view-all {
-        display: inline-block;
-        margin-top: var(--space-6);
-        font-size: var(--text-sm);
-        font-weight: 500;
-        color: var(--text-secondary);
-        text-decoration: none;
-        transition: color var(--transition-fast);
-    }
-
-    .view-all:hover {
-        color: var(--text-primary);
     }
 
     @media (max-width: 768px) {
