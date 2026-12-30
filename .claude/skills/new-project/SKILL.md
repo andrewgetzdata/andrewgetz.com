@@ -51,9 +51,9 @@ draft: true
 5. **Check tag consistency** — read existing posts in `src/content/posts/` (especially `type: "code"`) and reuse tags.
 
 6. **Places that may need updating**:
-   - Listing/filters on `src/pages/work.astro` (`/work`, nav label `stuff I made`) auto-discover `type` and `tags`
+   - Listing/filters on `src/pages/stuff-i-made.astro` (`/stuff-i-made`, nav label `stuff I made`) auto-discover `type` and `tags`
    - Detail pages are at `/content/<slug>/` via `src/pages/content/[...slug].astro`
-   - Home `/` is the doughnut intro; about content lives at `/about`
+   - Home `/` is the doughnut intro; about content lives at `/who-i-am`
    - Live URL: `https://andrewgetz.com/content/<slug>/`
 
 7. **Validate** with `npm run build`. When ready to ship, set `draft: false`, commit on a new branch, push that branch, and open a PR into `main`. Do not push to `main` directly: anything that lands there deploys. Merging the PR publishes the post.
