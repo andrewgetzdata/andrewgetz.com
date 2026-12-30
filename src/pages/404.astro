@@ -1,0 +1,43 @@
+---
+// Missing-page screen. GitHub Pages serves 404.html for unknown addresses.
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+    title="page not found | Andrew Getz"
+    description="I could not find this page on my site."
+>
+    <div class="page-container">
+        <section class="section">
+            <h1>I could not find this page</h1>
+            <p>This address is not on my site.</p>
+            <p><a href="/">Back to the home page</a></p>
+        </section>
+    </div>
+</BaseLayout>
+
+<style>
+    .page-container {
+        max-width: 48rem;
+        margin: 0 auto;
+        padding: 0 var(--space-6) var(--space-8);
+    }
+
+    .section {
+        padding: var(--space-6) 0;
+    }
+
+    .section p:last-child {
+        margin-bottom: 0;
+    }
+
+    @media (max-width: 768px) {
+        .page-container {
+            padding: var(--space-6) var(--space-4);
+        }
+
+        .section {
+            padding: var(--space-4) 0;
+        }
+    }
+</style>
