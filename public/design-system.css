@@ -106,7 +106,7 @@
 
   --text-primary: #000000;
   --text-secondary: #666666;
-  --text-tertiary: #999999;
+  --text-tertiary: #737373;
   --text-inverse: #ffffff;
 
   --border-primary: #e5e5e5;
@@ -375,6 +375,72 @@ button:focus-visible {
   color: #ec4899;
   background: rgba(236, 72, 153, 0.1);
   border: 1px solid rgba(236, 72, 153, 0.2);
+}
+
+/* Light theme: the bright badge colors fail contrast on white. Darker labels keep the same tints. */
+[data-theme="light"] .badge-blue-subtle {
+  color: #1d4ed8;
+}
+
+[data-theme="light"] .badge-amber-subtle {
+  color: #92400e;
+}
+
+[data-theme="light"] .badge-teal-subtle {
+  color: #0f766e;
+}
+
+[data-theme="light"] .badge-gray-subtle {
+  color: #525252;
+}
+
+[data-theme="light"] .badge-purple-subtle {
+  color: #6d28d9;
+}
+
+[data-theme="light"] .badge-green-subtle {
+  color: #166534;
+}
+
+[data-theme="light"] .badge-red-subtle {
+  color: #b91c1c;
+}
+
+[data-theme="light"] .badge-pink-subtle {
+  color: #be185d;
+}
+
+/* Selected filters fill with the tag color and use black text. Keep the bright fill in the light theme. */
+[data-theme="light"] .filter-btn.badge-blue-subtle[aria-pressed="true"] {
+  color: #3b82f6;
+}
+
+[data-theme="light"] .filter-btn.badge-amber-subtle[aria-pressed="true"] {
+  color: #f59e0b;
+}
+
+[data-theme="light"] .filter-btn.badge-teal-subtle[aria-pressed="true"] {
+  color: #14b8a6;
+}
+
+[data-theme="light"] .filter-btn.badge-gray-subtle[aria-pressed="true"] {
+  color: #a1a1a1;
+}
+
+[data-theme="light"] .filter-btn.badge-purple-subtle[aria-pressed="true"] {
+  color: #a855f7;
+}
+
+[data-theme="light"] .filter-btn.badge-green-subtle[aria-pressed="true"] {
+  color: #22c55e;
+}
+
+[data-theme="light"] .filter-btn.badge-red-subtle[aria-pressed="true"] {
+  color: #ef4444;
+}
+
+[data-theme="light"] .filter-btn.badge-pink-subtle[aria-pressed="true"] {
+  color: #ec4899;
 }
 
 /* Long-form article body — readable contrast; Sans headings (not pixel/lowercase) */
