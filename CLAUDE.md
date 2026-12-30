@@ -132,7 +132,7 @@ All frontmatter properties should be present in every post in the same order. If
 
 ### Updating Navigation
 - Edit `src/layouts/BaseLayout.astro`
-- The header shows only the name (links to `/`) and a `more` menu at every width; the menu holds the page links and the theme switcher
+- At every width the header shows the name (links to `/`), the current page's label below it, and an icon-only menu button. The label comes from `navLinks`; pages outside the nav show the name alone. The menu holds the page links and the theme switcher
 - Current labels, set in `navLinks`, in order: `what I do` (`/`), `who I am` (`/who-i-am`), `stuff I made` (`/stuff-i-made`), `jobs I had` (`/jobs-i-had`), `how I connect` (`/how-i-connect`)
 - Ensure accessibility attributes are maintained
 - If you rename a page, add its old address to `src/pages/[moved].astro` so existing links keep working. Never remove or reuse the old addresses already listed there
