@@ -34,20 +34,21 @@ src/
 │   ├── ThemeToggle.astro    # Dark/light mode toggle
 │   ├── SocialLinks.astro    # Social media links
 │   ├── Analytics.astro      # Privacy-focused analytics
-│   ├── AsciiPlot.astro      # Rotating ASCII doughnut (/) or cube (/connect)
-│   ├── AsciiIntro.astro     # ASCII shape with a short intro below it (/ and /connect)
-│   └── ContentCard.astro    # Post card on /work
+│   ├── AsciiPlot.astro      # Rotating ASCII doughnut (/) or cube (/how-i-connect)
+│   ├── AsciiIntro.astro     # ASCII shape with a short intro below it (/ and /how-i-connect)
+│   └── ContentCard.astro    # Post card on /stuff-i-made
 ├── content/            # Markdown content (managed by Astro collections)
 │   └── posts/              # All content (.md files) — writing and work
 ├── layouts/            # Page layout templates
 │   └── BaseLayout.astro     # Main layout with navigation, SEO
 ├── pages/              # File-based routing
 │   ├── index.astro              # Doughnut home at /, headed "what I do"
-│   ├── about.astro              # About content at /about
-│   ├── resume.astro             # Resume page (print-friendly)
-│   ├── work.astro               # Content listing page with filters
-│   ├── connect.astro            # ASCII cube and contact links
+│   ├── who-i-am.astro           # About content at /who-i-am
+│   ├── jobs-i-had.astro         # Resume page (print-friendly)
+│   ├── stuff-i-made.astro       # Content listing page with filters
+│   ├── how-i-connect.astro      # ASCII cube and contact links
 │   ├── content/[...slug].astro  # Dynamic content detail pages
+│   ├── [moved].astro            # Forwards old addresses (/about, /work, /resume, /connect)
 │   └── sitemap.xml.ts           # SEO sitemap generation
 └── content.config.ts   # Content collection loader and schema
 
@@ -132,8 +133,9 @@ All frontmatter properties should be present in every post in the same order. If
 ### Updating Navigation
 - Edit `src/layouts/BaseLayout.astro`
 - At every width the header shows the name (links to `/`), the current page's label below it, and an icon-only menu button. The label comes from `navLinks`; pages outside the nav show the name alone. The menu holds the page links and the theme switcher
-- Current labels, set in `navLinks`, in order: `what I do` (`/`), `who I am` (`/about`), `stuff I made` (`/work`), `jobs I had` (`/resume`), `how I connect` (`/connect`)
+- Current labels, set in `navLinks`, in order: `what I do` (`/`), `who I am` (`/who-i-am`), `stuff I made` (`/stuff-i-made`), `jobs I had` (`/jobs-i-had`), `how I connect` (`/how-i-connect`)
 - Ensure accessibility attributes are maintained
+- If you rename a page, add its old address to `src/pages/[moved].astro` so existing links keep working. Never remove or reuse the old addresses already listed there
 
 ### Modifying Design System
 - Edit `public/design-system.css` for global styles

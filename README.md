@@ -32,10 +32,11 @@ src/
 ├── layouts/         # Page layout templates
 ├── pages/           # File-based routing
 │   ├── index.astro  # Doughnut home at /
-│   ├── about.astro  # About content at /about
-│   ├── work.astro   # Listing at /work
-│   ├── resume.astro # Resume at /resume
-│   ├── connect.astro # ASCII cube and contact links at /connect
+│   ├── who-i-am.astro # About content at /who-i-am
+│   ├── stuff-i-made.astro # Listing at /stuff-i-made
+│   ├── jobs-i-had.astro # Resume at /jobs-i-had
+│   ├── how-i-connect.astro # ASCII cube and contact links at /how-i-connect
+│   ├── [moved].astro # Forwards old addresses (/about, /work, /resume, /connect)
 │   └── content/     # Detail pages at /content/<slug>/
 └── content.config.ts # Content collection loader and schema
 
@@ -47,7 +48,7 @@ public/
 └── robots.txt         # SEO configuration
 ```
 
-Nav: at every width the header shows the name, which links to `/`, with the current page's label below it, and an icon-only menu button. Posts under `/content` show `stuff I made` as a link to that page, and pages outside the nav show the name alone. The menu holds the theme switcher and five links, in this order: `what I do` (`/`), `who I am` (`/about`), `stuff I made` (`/work`), `jobs I had` (`/resume`), and `how I connect` (`/connect`).
+Nav: at every width the header shows the name, which links to `/`, with the current page's label below it, and an icon-only menu button. Posts under `/content` show `stuff I made` as a link to that page, and pages outside the nav show the name alone. The menu holds the theme switcher and five links, in this order: `what I do` (`/`), `who I am` (`/who-i-am`), `stuff I made` (`/stuff-i-made`), `jobs I had` (`/jobs-i-had`), and `how I connect` (`/how-i-connect`).
 
 ## Quick Start
 
@@ -93,7 +94,7 @@ Your content here...
 | `featured` | Not used by any page right now; leave it `false` |
 | `draft` | `true` hides from listing pages while drafting |
 
-Live URLs: `https://andrewgetz.com/content/<slug>/`. Listing page: `/work` (`stuff I made`). About content lives at `/about`.
+Live URLs: `https://andrewgetz.com/content/<slug>/`. Listing page: `/stuff-i-made` (`stuff I made`). About content lives at `/who-i-am`.
 
 AI helpers: `.claude/skills/new-blog-post` and `.claude/skills/new-project` (both write to `posts/`).
 

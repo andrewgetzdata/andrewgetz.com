@@ -1,0 +1,39 @@
+---
+// Forwards old page addresses to their new ones. GitHub Pages has no server redirects,
+// so each old address stays as a small static page. Keep these: old links are still out there.
+export function getStaticPaths() {
+  return Object.entries({
+    about: '/who-i-am/',
+    work: '/stuff-i-made/',
+    resume: '/jobs-i-had/',
+    connect: '/how-i-connect/',
+  }).map(([moved, target]) => ({ params: { moved }, props: { target } }));
+}
+
+interface Props {
+  target: string;
+}
+
+const { target } = Astro.props;
+const canonicalURL = new URL(target, Astro.site);
+---
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark light" />
+  <title>Page moved | Andrew Getz</title>
+  <meta name="robots" content="noindex" />
+  <link rel="canonical" href={canonicalURL} />
+  <script is:inline define:vars={{ target }}>
+    location.replace(target + location.search + location.hash);
+  </script>
+  {/* In noscript so it cannot race the script above and drop the query or #anchor */}
+  <noscript><meta http-equiv="refresh" content={`0; url=${target}`} /></noscript>
+</head>
+<body>
+  <p>This page moved to <a href={target}>{canonicalURL.host}{target}</a>.</p>
+</body>
+</html>

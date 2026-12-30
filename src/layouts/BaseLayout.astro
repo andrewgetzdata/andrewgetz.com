@@ -62,10 +62,10 @@ import Analytics from '../components/Analytics.astro';
 const currentPath = Astro.url.pathname;
 const navLinks = [
   { href: '/', label: 'what I do', active: currentPath === '/' },
-  { href: '/about', label: 'who I am', active: currentPath.startsWith('/about') },
-  { href: '/work', label: 'stuff I made', active: currentPath.startsWith('/work') || currentPath.startsWith('/content') },
-  { href: '/resume', label: 'jobs I had', active: currentPath.startsWith('/resume') },
-  { href: '/connect', label: 'how I connect', active: currentPath.startsWith('/connect') },
+  { href: '/who-i-am', label: 'who I am', active: currentPath.startsWith('/who-i-am') },
+  { href: '/stuff-i-made', label: 'stuff I made', active: currentPath.startsWith('/stuff-i-made') || currentPath.startsWith('/content') },
+  { href: '/jobs-i-had', label: 'jobs I had', active: currentPath.startsWith('/jobs-i-had') },
+  { href: '/how-i-connect', label: 'how I connect', active: currentPath.startsWith('/how-i-connect') },
 ].map((link) => ({
   ...link,
   // A post under /content marks its section, not the page itself.
