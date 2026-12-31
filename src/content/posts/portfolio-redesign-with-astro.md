@@ -10,15 +10,15 @@ draft: false
 
 This post describes an earlier version of the site.
 
-A complete redesign and rebuild of my personal portfolio website, moving from Jekyll to Astro while implementing Vercel's Geist design principles for a clean, modern, and performant experience.
+I redesigned and rebuilt my personal portfolio, moving from Jekyll to Astro and using Vercel's Geist design principles for a clean, modern, and fast site.
 
-## Project Overview
+## Project overview
 
-This project involved completely reimagining my online presence with a focus on simplicity, performance, and purposeful design. The goal was to create a site that better reflects my current work and aesthetic preferences while providing an excellent foundation for future content.
+This project reimagined my online presence with a focus on simplicity, performance, and purposeful design. The goal was a site that better reflects my current work and aesthetic preferences, with a solid foundation for future content.
 
-## Design Philosophy
+## Design philosophy
 
-The new design follows Geist design principles:
+The design follows Geist design principles:
 
 - **Simplicity** - Remove unnecessary elements and focus on content
 - **Minimalism** - Clean layouts with generous whitespace
@@ -26,9 +26,9 @@ The new design follows Geist design principles:
 - **Precision** - Consistent spacing, typography, and visual hierarchy
 - **Clarity** - Clear navigation and content organization
 
-## Technical Implementation
+## Technical implementation
 
-### Framework Choice: Astro
+### Framework choice: Astro
 
 I chose Astro for several key reasons:
 
@@ -38,7 +38,7 @@ I chose Astro for several key reasons:
 - **Flexibility**: Can integrate any frontend framework when needed
 - **SEO**: Excellent SEO capabilities out of the box
 
-### Design System
+### Design system
 
 The design system is built around:
 
@@ -47,23 +47,23 @@ The design system is built around:
 - **Spacing**: Systematic spacing scale following design tokens
 - **Components**: Reusable components following Swiss design principles
 
-### Key Features
+### Key features
 
-1. **Responsive Navigation** with mobile-friendly hamburger menu
+1. **Responsive Navigation** with a mobile-friendly hamburger menu
 2. **Theme Toggle** supporting both dark and light modes with LocalStorage persistence
 3. **Content Collections** for blog posts and project showcases
 4. **Contact Form** with validation and success states
 5. **Print-Friendly Resume** page with optimized print styles
 6. **Accessible Design** with skip links, ARIA labels, and keyboard navigation
 
-## Development Process
+## Development process
 
-The project was executed in phases:
+The project ran in phases:
 
 1. **Phase 1**: Clean slate - Remove Jekyll files and initialize Astro
-2. **Phase 2**: Implement Geist design system foundation
+2. **Phase 2**: Implement the Geist design system foundation
 3. **Phase 3**: Create core page structure and navigation
-4. **Phase 4**: Setup content management system
+4. **Phase 4**: Set up content management
 5. **Phase 5**: Add enhanced features and integrations
 6. **Phase 6**: Documentation and deployment optimization
 
@@ -73,11 +73,11 @@ The new site delivers significant improvements:
 
 - **Performance**: Lighthouse scores of 95+ across all metrics
 - **Accessibility**: WCAG AA compliance with semantic HTML and proper ARIA usage
-- **Mobile Experience**: Responsive design that works beautifully across all devices
+- **Mobile Experience**: Responsive design that works across all devices
 - **Content Management**: Easy-to-use markdown workflow for blog posts and projects
 - **Maintainability**: Clean, well-structured codebase with TypeScript for reliability
 
-## Lessons Learned
+## Lessons learned
 
 This project reinforced several important principles:
 
@@ -87,7 +87,7 @@ This project reinforced several important principles:
 4. **Accessibility is essential** - Building for everyone makes sites better for everyone
 5. **Tools should enhance** - Choose tools that improve the development experience without adding unnecessary complexity
 
-## Future Enhancements
+## Future enhancements
 
 Plans for continued improvement:
 
@@ -97,4 +97,4 @@ Plans for continued improvement:
 - **Performance Monitoring**: Set up automated performance monitoring
 - **Content Optimization**: Optimize images and implement progressive loading
 
-This project represents not just a website redesign, but a commitment to quality, performance, and user experience that will guide future development work.
+This project is not just a website redesign. It is a commitment to quality, performance, and user experience that will guide later development work.
