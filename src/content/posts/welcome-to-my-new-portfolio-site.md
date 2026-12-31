@@ -12,19 +12,19 @@ This post describes an earlier version of the site.
 
 I'm excited to introduce my completely redesigned portfolio and personal website. After using Jekyll for several years, I decided it was time for a fresh start with modern tools and a design that better reflects my current work and aesthetic preferences.
 
-## Why the Redesign?
+## Why the redesign?
 
-The previous site served me well, but wasn't easy to update. I wanted something that felt more aligned with my current focus on clean, purposeful design and modern development practices. The new site is built with [Astro](https://astro.build) and follows [Vercel's Geist design principles](https://vercel.com/geist/introduction), emphasizing simplicity, minimalism, and excellent performance.
+The previous site served me well, but it wasn't easy to update. I wanted something that felt more aligned with my current focus on clean, purposeful design and modern development practices. The new site is built with [Astro](https://astro.build) and follows [Vercel's Geist design principles](https://vercel.com/geist/introduction), emphasizing simplicity, minimalism, and excellent performance.
 
-### Key Improvements
+### Key improvements
 
 - **Performance**: Static site generation with minimal JavaScript
 - **Design**: Clean, black background aesthetic with high contrast typography
 - **Typography**: Official Geist Sans and Geist Mono fonts for optimal readability
 - **Accessibility**: Proper semantic HTML, ARIA labels, and keyboard navigation
-- **Mobile-First**: Responsive design that works beautifully on all devices
+- **Mobile-First**: Responsive design that works on all devices
 
-## Technology Choices
+## Technology choices
 
 I chose Astro for several reasons:
 
@@ -33,9 +33,9 @@ I chose Astro for several reasons:
 3. **Flexibility**: Works with any frontend framework, though I'm keeping it simple with vanilla components
 4. **Content Management**: Built-in content collections make managing blog posts and projects straightforward
 
-The design system is inspired by Swiss design principles—generous whitespace, clear typography hierarchy, and purposeful use of color. Everything serves a function, and unnecessary elements have been removed.
+The design system is inspired by Swiss design principles — generous whitespace, clear typography hierarchy, and purposeful use of color. Everything serves a function, and unnecessary elements have been removed.
 
-## What's Next?
+## What's next?
 
 I'll be using this space to share thoughts on:
 
